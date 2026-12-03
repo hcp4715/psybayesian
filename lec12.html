@@ -1404,9 +1404,8 @@ Figure&nbsp;5
 </div>
 </div>
 </section>
-<section id="后验回归模型" class="slide level2">
-<h2>后验回归模型</h2>
-<h3 id="绘制后验预测回归线">绘制后验预测回归线</h3>
+<section id="后验回归模型绘制后验预测回归线" class="slide level2">
+<h2>后验回归模型：绘制后验预测回归线</h2>
 <ul>
 <li>和先验预测模型类似的，通过MCMC采样，也同样生成了对<span class="math inline">\(\pi\)</span>的估计，储存在 <code>post</code> 中（由 <code>posterior::as_draws_df()</code> 从 <code>fit</code> 抽出）</li>
 <li>有4条马尔科夫链，每条链在预热(warmup)1000次之后保留1000个抽样，所以每个参数共有 <span class="math inline">\(4 \times 1000 = 4000\)</span> 个后验样本，对应着4000条可能的后验预测回归线</li>
@@ -1789,6 +1788,9 @@ $Y=1$             76            365</code></pre>
 <li>后验预测评估</li>
 </ul></li>
 </ul>
+<blockquote>
+<p><strong>说明</strong>：下文代码中的 <code>...</code> 是留给你填写的部分（参照正课的写法）；每段代码下方给出的是填好之后的参考答案图。</p>
+</blockquote>
 </section>
 <section class="slide level2">
 
@@ -1845,8 +1847,8 @@ Figure&nbsp;8
 </div>
 </div>
 </section>
-<section id="模型定义" class="slide level2">
-<h2>模型定义</h2>
+<section id="练习模型定义" class="slide level2">
+<h2>练习：模型定义</h2>
 <p><span class="math display">\[
 \begin{array}{lcrl} \text{data:} &amp; \hspace{.01in} &amp; Y_i|\beta_0,\beta_1 &amp; \stackrel{ind}{\sim} \text{Bern}(\pi_i) \;\; \text{ with } \;\; \pi_i = \frac{e^{\beta_0 + \beta_1 X_{i1}}}{1 + e^{\beta_0 + \beta_1 X_{i1}}} \\
 \text{priors:} &amp; &amp; \beta_{0} &amp; \sim N\left(0, 0.5^2 \right) \\
@@ -1877,8 +1879,8 @@ Figure&nbsp;8
 </details>
 </div>
 </section>
-<section id="mcmc诊断" class="slide level2">
-<h2>MCMC诊断</h2>
+<section id="练习mcmc-诊断" class="slide level2">
+<h2>练习：MCMC 诊断</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1911,8 +1913,8 @@ Figure&nbsp;8
 
 <p><img src="assets/figs/lec12/ex-density.png"></p>
 </section>
-<section id="绘制后验预测回归线-1" class="slide level2">
-<h2>绘制后验预测回归线</h2>
+<section id="练习绘制后验预测回归线" class="slide level2">
+<h2>练习：绘制后验预测回归线</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1961,8 +1963,8 @@ Figure&nbsp;8
 
 <p><img src="assets/figs/lec12/ex-post-lines.png"></p>
 </section>
-<section id="对新数据进行预测分类-1" class="slide level2">
-<h2>对新数据进行预测&amp;分类</h2>
+<section id="练习对新数据进行预测分类" class="slide level2">
+<h2>练习：对新数据进行预测&amp;分类</h2>
 <ul>
 <li>除了对当前数据结果做出解释，我们也可以使用当前的参数预测值，对新数据做出预测</li>
 <li>比如，当回避分数位于一个标准差时，即 <span class="math inline">\(X_{i1}=1\)</span>时，个体是处在恋爱情况还是单身情况</li>
@@ -2016,8 +2018,8 @@ Y | \beta_0, \beta_1 \sim \text{Bern}(\pi) \;\; \text{ with } \;\; \log\left( \f
 
 <p><img src="assets/figs/lec12/ex-pred-bar.png"></p>
 </section>
-<section id="后验预测评估" class="slide level2">
-<h2>后验预测评估</h2>
+<section id="练习后验预测评估" class="slide level2">
+<h2>练习：后验预测评估</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
