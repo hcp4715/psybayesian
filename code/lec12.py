@@ -1,4 +1,18 @@
-# 导入 pymc 模型包，和 arviz 等分析工具 
+# lec12.py — 第 12 讲（Logistic Regression）平台版脚本（Python）
+#
+# ⚠️ 版本说明：本脚本按 PyMC 5 / ArviZ 0.x 的 API 编写，暂缓迁移，保留为历史版本。
+#    已在当前环境（PyMC 6.3.1 + ArviZ 1.3.0）下实测：采样部分可用，但以下绘图调用会报错，
+#    需整体迁移到 ArviZ 1.x 才能运行：
+#      - az.plot_trace(..., figsize=, compact=)   → ArviZ 1.x 抛 ValueError
+#      - az.plot_hdi(...)                         → ArviZ 1.x 已移除
+#      - az.plot_posterior(..., transform=)        → 参数已变更
+#      - az.plot_ppc(..., num_pp_draws=)           → 参数已变更
+#    另：第 216 行 import bambi 需单独安装 bambi。
+#    本讲的教学口径以 lec12.qmd（R + brms）为准，R 版脚本见 code/lec12.R。
+#    已修（阻塞性错误，未做版本迁移）：函数体缩进、列联表返回值丢 TP、
+#    p_coh40 误用两次 beta_1、pm.MutableData→pm.Data、samples=→draws=、c=→color=。
+
+# 导入 pymc 模型包，和 arviz 等分析工具
 import pymc as pm
 import arviz as az
 import seaborn as sns
@@ -7,7 +21,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import xarray as xr
 import pandas as pd
-import ipywidgets
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
@@ -40,7 +53,7 @@ y = df_clean['correct'].values  # 目标变量
 with pm.Model() as log_model1:
 
     # 添加数据，方便后续绘图
-    pm.MutableData("percentCoherence", df_clean['percentCoherence'])
+    pm.Data("percentCoherence", df_clean['percentCoherence'])
 
     # 设置先验
     # 通常我们会为截距和系数设置正态分布的先验
@@ -59,16 +72,16 @@ with pm.Model() as log_model1:
     # likelihood = pm.Bernoulli('likelihood', logit_p=linear_predictor, observed=y)
     
     def inv_logit(x):
-    return np.exp(x) / (1 + np.exp(x))
-  
-  log1_prior = pm.sample_prior_predictive(samples=50, 
-                                          model=log_model1,
-                                          random_seed=84735)
+        return np.exp(x) / (1 + np.exp(x))
+
+log1_prior = pm.sample_prior_predictive(draws=50,
+                                        model=log_model1,
+                                        random_seed=84735)
                                           
 #对于一次抽样，可以绘制出一条曲线，结合循环绘制出50条曲线
 for i in range(log1_prior.prior.dims["draw"]):
     sns.lineplot(x = log1_prior.constant_data["percentCoherence"],
-                y = log1_prior.prior["pi"].stack(sample=("chain", "draw"))[:,i], c="grey" )
+                y = log1_prior.prior["pi"].stack(sample=("chain", "draw"))[:,i], color="grey" )
 
 #设置x、y轴标题和总标题    
 plt.xlabel("percentCoherence",
@@ -103,8 +116,8 @@ def inv_logit(log_odds):
     return np.exp(log_odds) / (1 + np.exp(log_odds))
 
 p_coh10 = inv_logit( fitted_parameters.loc["beta_0", "mean"])
-p_coh40 = inv_logit( 
-    fitted_parameters.loc["beta_1", "mean"] + \
+p_coh40 = inv_logit(
+    fitted_parameters.loc["beta_0", "mean"] +
         fitted_parameters.loc["beta_1", "mean"]
 )
 
@@ -119,7 +132,7 @@ ys = log_model1_trace.posterior["pi"].stack(sample=("chain", "draw"))
 for i in range(100):
     sns.lineplot(x = log_model1_trace.constant_data["percentCoherence"],
             y = ys[:,i], 
-            c="grey",
+            color="grey",
             alpha=0.4)
     
 #设置x、y轴标题和总标题    
@@ -178,7 +191,7 @@ def calculate_contingency_table(df, y="correct", yhat="prediction"):
         '$\\hat{Y} = 1$': [FP, TP]
     }, index=['$Y=0$', '$Y=1$'])
     
-    return (TN, FP, TN, FN), contingency_df
+    return (TP, FP, TN, FN), contingency_df
 
 # 计算两个 percentCoherence 值下的列联表
 (true_positive, false_positive, true_negative, false_negative), contingency_table = calculate_contingency_table(df_clean)
@@ -232,7 +245,7 @@ print(f"p(coherence=10) = {p_coh10:.3f}", f"p(coherence=40) = {p_coh40:.3f}")
 
 posterior_predictive = bambi_logit.predict(model_fitted, kind="pps")
 
-az.plot_ppc(model_fitted, num_pp_samples=50)
+az.plot_ppc(model_fitted, num_pp_draws=50)
 sns.despine()
 
 # 通过 pd.read_csv 加载数据 Data_Sum_HPP_Multi_Site_Share.csv
@@ -271,8 +284,8 @@ sns.despine()
 with pm.Model() as log_model2:
 
     # 添加数据，方便后续绘图
-    x = pm.MutableData("avoidance_r", df['avoidance_r'])
-    y = pm.MutableData("romantic", df['romantic'])
+    x = pm.Data("avoidance_r", df['avoidance_r'])
+    y = pm.Data("romantic", df['romantic'])
 
     # 设置先验
     # 通常我们会为截距和系数设置正态分布的先验

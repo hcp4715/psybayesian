@@ -100,6 +100,7 @@
 - **符号与标注约定**：**希腊字母一律写 LaTeX 数学符号，禁止直接输入 Unicode 希腊字符**——正文、列表、表格、图注、引用中一律写 `$\theta$`、`$\pi$`、`$\alpha$`、`$\beta$`、`$\mu$`、`$\sigma$`、`$\hat R$`，不得写 θ/π/α/β/μ/σ/θ̂；区间写 `$[0,1]$` 而非行内代码 `` `[0,1]` ``；参数名勿写成行内代码（用 `$\theta$`，勿用 `` `theta` `` / `` `ACC` ``）。
   - **例外 1（代码）**：R/Python/Stan 中的变量名与参数一律 ASCII（`theta`、`mu`、`sigma`）。
   - **例外 2（绘图 API）**：由代码生成的坐标轴/标题/图例文本不能写 LaTeX——R 用 `expression(theta)` 或 `bquote()`，Python 用 `r'$\theta$'`（matplotlib 数学模式）；仅当该 API 不支持数学模式（如 ggplot 的普通 `subtitle` 字符串）时才退回字面希腊字符，并且优先改写为 ASCII/英文（matplotlib 缺中文字形时同样会渲染成方框）。
+- **命名空间与建模约定**：代码中除 **base/stats/utils** 与 **ggplot2** 的函数外，一律写 `pkg::fun()`（如 `dplyr::filter()`、`brms::brm()`、`papaja::theme_apa()`、`ggdist::stat_halfeye()`）；管道符 `%>%` 保持裸写；`brms::prior()` 内的 `normal()` 等先验 DSL 符号不加前缀。**建模一律用 brms，不再写裸 Stan 代码**；`brm()` 一律带 `file = "tmpdata/lecN_xxx"` 缓存。
 - **环境**：R 4.5.2（R 包在系统 framework library，故重定向 `HOME` 安全）；ggplot2 **4.0.2**（实测 `geom_line(size=)` 仍生效、`..density..` 仍可用 → 无静默退化；现代写法 `linewidth` / `after_stat(density)` 同样可用）；**`preliz` 未安装**（py 脚本不能直接跑，可用 stub 顶替验证其余逻辑）；`data/evans2020JExpPsycholLearn_exp1_clean_data.csv` 253 行、`percentCoherence` 全为 5（即 5% 一致性条件）、`correct==1` 152 行 / `==0` 101 行。
 - **渲染产物**：lec1 82→83 slides。产物已收拢到 `assets/`：每讲的图——手工素材与 knitr 渲染图——都在 `assets/figs/lecN/`（渲染图由 setup chunk 的 `knitr::opts_chunk$set(fig.path=...)` 指定，**knitr 讲**生效、jupyter 讲 lec12–15 不认）；revealjs 库在 `assets/libs/`（全课共享一份，由 `_quarto.yml` 的 `project: lib-dir` 指定）；**不再有顶层 `figs/`，也不再生成 `lecN_files/`**。
 - **工作方式**：用户会在轮次之间自行 `git commit`——动手前先 `git log` / `git status` 摸清状态。
@@ -108,6 +109,7 @@
 ## 5. 待确认事项 (Pending Clarifications)
 
 - 全量渲染每次仍跑 rstan 例1（约 5min）——是否也要缓存（当前明确"仅 brms 缓存，rstan 照跑"）。
-- `lec12`–`lec15` 仍为 `jupyter: ir` 引擎且尚无渲染出的 HTML：该引擎不认 `fig.path`，图不会进 `assets/figs/`——是否迁到 knitr。
+- `lec13`–`lec15` 仍为 `jupyter: ir` 引擎且尚无渲染出的 HTML：该引擎不认 `fig.path`，图不会进 `assets/figs/`——是否迁到 knitr（**lec12 已迁至 knitr，勿再按 jupyter 处理**）。
+- `code/lec12.py` 为 **PyMC 5 / ArviZ 0.x 时代代码**，当前环境（PyMC 6.3 + ArviZ 1.3，未装 bambi）下绘图调用会报错；已决定**暂缓迁移**（仅修阻塞性错误并在文件头标注），教学口径以 `lec12.qmd`（R + brms）与 `code/lec12.R` 为准。
 - `code/lec1_hierarchical_model_by_brms.Rmd` 已随重组移入 `code/`，但无任何 qmd/md 引用——是否保留。
 - `code/` 中没有 `lec13.R` / `lec13.py`（第 13 讲仅有 qmd）。
