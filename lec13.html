@@ -218,7 +218,7 @@
 <section id="回顾" class="slide level2">
 <h2>回顾📖</h2>
 <p>在前面几节课，我们已经学习了从简单线性回归、多元线性回归再到Logistic回归的所有内容。</p>
-<p>上节课介绍了 <code>brms</code> 这一R包，能够快速地建构出贝叶斯回归模型。这里我们再回顾一下上述几种贝叶斯回归建模如何使<code>brms</code>，助力大家在完成大作业时能够轻松省事不费心😋～</p>
+<p>我们也介绍了 <code>brms</code> 这一R包，能够快速地建构贝叶斯回归模型。这里我们再回顾一下上述几种贝叶斯回归建模如何使<code>brms</code>，助力大家在完成大作业时能够轻松省事不费心😋～</p>
 </section>
 <section class="slide level2">
 
@@ -264,7 +264,7 @@
 <li>brms公式<code>RT_sec ~ Label</code></li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="" aria-label="1"></a>model_lm_simple <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(<span class="at">formula =</span> RT_sec <span class="sc">~</span> Label,    <span class="co"># 公式：因变量~自变量</span></span>
-<span id="cb2-2"><a href="" aria-label="2"></a>                <span class="at">data =</span> df).                         <span class="co"># 数据</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="" aria-label="2"></a>                             <span class="at">data =</span> df).                  <span class="co"># 数据</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -273,15 +273,15 @@
 <li>brms公式: <code>RT_sec ~ Matching * Label</code></li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>model_lm_multi <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(<span class="at">formula =</span> RT_sec <span class="sc">~</span> Matching <span class="sc">+</span> Label <span class="sc">+</span> Matching<span class="sc">:</span>Label,</span>
-<span id="cb3-2"><a href="" aria-label="2"></a>                      <span class="co"># formula = RT_sec ~ Matching * Label, #另一个更简洁的写法</span></span>
-<span id="cb3-3"><a href="" aria-label="3"></a>                      <span class="at">data =</span> df2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="" aria-label="2"></a>                           <span class="co"># formula = RT_sec ~ Matching * Label, # 另一个更简洁的写法</span></span>
+<span id="cb3-3"><a href="" aria-label="3"></a>                            <span class="at">data =</span> df2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>第十二课中的Logistic回归</p>
 <ul>
 <li>brms公式: <code>correct ~ percentCoherence</code></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="" aria-label="1"></a>model_logistic <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(<span class="at">formula =</span> correct <span class="sc">~</span> percentCoherence,   <span class="co"># 自动处理为 C(percentCoherence)</span></span>
-<span id="cb4-2"><a href="" aria-label="2"></a>                       <span class="at">data =</span> df_clean,</span>
-<span id="cb4-3"><a href="" aria-label="3"></a>                       <span class="at">family =</span> <span class="fu">bernoulli</span>(<span class="at">link =</span> <span class="st">"logit"</span>))    <span class="co"># 伯努利分布+logit链接（logistic回归）</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="" aria-label="1"></a>model_logistic <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(<span class="at">formula =</span> correct <span class="sc">~</span> percentCoherence, <span class="co"># 自动处理为 C(percentCoherence)</span></span>
+<span id="cb4-2"><a href="" aria-label="2"></a>                            <span class="at">data =</span> df_clean,</span>
+<span id="cb4-3"><a href="" aria-label="3"></a>                            <span class="at">family =</span> <span class="fu">bernoulli</span>(<span class="at">link =</span> <span class="st">"logit"</span>))   <span class="co"># 伯努利分布+logit链接</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="从回归模型到测量模型" class="slide level2">
 <h2>从回归模型到测量模型</h2>
@@ -297,13 +297,13 @@
 </section>
 <section id="心理测量模型" class="slide level2">
 <h2>心理测量模型</h2>
-<p>我们认为结果是内在“<strong>潜在特质</strong>”的外在表现时，回归可以理解为一个测量模型。</p>
+<p>如果我们认为行为是某种内在“<strong>潜在特质</strong>”的外在表现，回归模型可以理解为一个测量模型。</p>
 <p>推广开来，所有内在的“特质”（如 “智力”“攻击性”“抑郁水平”），是否都通过某种方式与外在的形为建立联系？是否都可以通过线性模型来表示？是，也不是。</p>
-<p>看看通过贝叶斯回归框架来实现的一个。</p>
+<p>看看通过贝叶斯回归框架来实现的一个情境。</p>
 </section>
 <section id="example" class="slide level2">
 <h2>Example</h2>
-<p>以<strong>简版自控力量表（Brief Self-Control Survey）</strong>为例。该量表共包含了 13 道题目，每道题目采用 5 点李克特量表的方式记分（1 = 完全不符合，5 = 完全符合），总分的高低能够反应自我控制能力的水平。</p>
+<p>以<strong>简版自控力量表（Brief Self-Control Survey）</strong>为例。该量表共包含 13 道题目，每道题目采用 5 点李克特量表的方式记分（1 = 完全不符合，5 = 完全符合），总分的高低能够反应自我控制能力的水平。</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -370,12 +370,12 @@
 <p><strong>模型设定及公式解读</strong></p>
 <p>在这个例子里面，我们进行如下假设：</p>
 <ul>
-<li><p>因变量 <span class="math inline">\(y\)</span> 是可以被观测到的1～5分有序响应response</p></li>
-<li><p>自变量是我们未观察到的潜变量<span class="math inline">\(x\)</span>，反映的是被试真正的自控能力</p></li>
+<li><p>因变量 <span class="math inline">\(y\)</span> 是可以被观测到的1～5分有序响应(response)。</p></li>
+<li><p>自变量是我们未观察到的潜变量 <span class="math inline">\(x\)</span>，反映的是被试真正的自控能力。</p></li>
 <li><p>除了自变量外，因变量还受到如下因素的影响：</p>
 <ul>
-<li>参数<span class="math inline">\(\beta\)</span> —- 每个题项难度偏移<span class="math inline">\(\beta_{j}\)</span></li>
-<li>全局阈值 <span class="math inline">\(k\)</span> 两个部分。</li>
+<li>参数 <span class="math inline">\(\beta\)</span> —- 每个题项难度偏移 <span class="math inline">\(\beta_{j}\)</span></li>
+<li>全局阈值 <span class="math inline">\(k\)</span>。</li>
 </ul></li>
 </ul>
 </section>
@@ -435,10 +435,10 @@ y_n \sim \text{OrderedLogistic}(\eta_n, \kappa), \quad \eta_n = \beta_0 + X_n + 
 \beta_0 \sim N(0, 1^2)
 \]</span></p></li>
 <li><p><strong><span class="math inline">\(X_{i}\)</span></strong>（被试能力）： <span class="math display">\[
-X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
+X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim HN(0, 1)
 \]</span></p></li>
 <li><p><strong><span class="math inline">\(\beta_{j}\)</span></strong>（题项难度）： <span class="math display">\[
-\beta_j \sim N(0, \sigma_\beta^2), \quad \sigma_\beta \sim \text{Half-Normal}(0, 1)
+\beta_j \sim N(0, \sigma_\beta^2), \quad \sigma_\beta \sim HN(0, 1)
 \]</span></p></li>
 <li><p><strong><span class="math inline">\(\kappa\)</span></strong>(阈值): <span class="math display">\[
 \kappa_k \sim N(0, 2^2), \quad \kappa_1 &lt; \kappa_2 &lt; \kappa_3 &lt; \kappa_4
@@ -447,11 +447,8 @@ X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
 </section>
 <section class="slide level2">
 
-<p>由此，我们可以尝试基于已经学习过的基于stan构建GLM的方法来构建这样一个模型(不用运行）：</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="" aria-label="1"></a>stan_model_code <span class="ot">&lt;-</span> <span class="st">"</span></span>
+<p>由此，我们可以尝试基于已经学习过的基于stan构建GLM的方法来构建这样一个模型（不用运行）：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="" aria-label="1"></a>stan_model_code <span class="ot">&lt;-</span> <span class="st">"</span></span>
 <span id="cb13-2"><a href="" aria-label="2"></a><span class="st">data {</span></span>
 <span id="cb13-3"><a href="" aria-label="3"></a><span class="st">  int&lt;lower=1&gt; N;               // 总观测数</span></span>
 <span id="cb13-4"><a href="" aria-label="4"></a><span class="st">  int&lt;lower=1&gt; I;               // 被试数</span></span>
@@ -483,8 +480,6 @@ X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
 <span id="cb13-30"><a href="" aria-label="30"></a><span class="st">  }</span></span>
 <span id="cb13-31"><a href="" aria-label="31"></a><span class="st">}</span></span>
 <span id="cb13-32"><a href="" aria-label="32"></a><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
 <div style="text-align: left;">
 <p>看起来有些复杂🤔。事实上，可以<strong>通过brms的广义线性回归模型框架进行建模，</strong>实现将GLM的核心<strong>“线性预测 + 链接函数”从统计模型向测量模型的</strong>应用扩展。</p>
 </div>
@@ -508,7 +503,7 @@ X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
 <h2>本节课的目标：</h2>
 <ul>
 <li>理解贝叶斯项目反应理论（Bayesian IRT）的基本思想</li>
-<li>掌握 贝叶斯框架下的brms在心理测量中的参数解读</li>
+<li>掌握贝叶斯框架下的brms在心理测量中的参数解读</li>
 <li>能使用真实问卷数据（以简版自我控制量表为例），尝试基于 brms的贝叶斯框架下IRT建模</li>
 <li>附加：巩固后验诊断、可视化、模型比较等贝叶斯工作流</li>
 </ul>
@@ -564,7 +559,7 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha (\theta_p - \tau_{ik}) \big)
 </section>
 <section class="slide level2">
 
-<h3 id="step1-prepare-the-data">Step1: Prepare the data</h3>
+<h3 id="第一步准备数据">第一步：准备数据</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -635,7 +630,7 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha (\theta_p - \tau_{ik}) \big)
 </section>
 <section class="slide level2">
 
-<h3 id="step2-build-the-model">Step2: Build the model</h3>
+<h3 id="第二步构建模型">第二步：构建模型</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -673,9 +668,7 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha (\theta_p - \tau_{ik}) \big)
 <span id="cb27-32"><a href="" aria-label="32"></a>  <span class="at">cores =</span> <span class="dv">4</span>,           <span class="co"># 并行加速</span></span>
 <span id="cb27-33"><a href="" aria-label="33"></a>  <span class="at">seed =</span> <span class="dv">1234</span>,         <span class="co"># 结果可重复</span></span>
 <span id="cb27-34"><a href="" aria-label="34"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>)  <span class="co"># 避免采样发散</span></span>
-<span id="cb27-35"><a href="" aria-label="35"></a>)</span>
-<span id="cb27-36"><a href="" aria-label="36"></a></span>
-<span id="cb27-37"><a href="" aria-label="37"></a><span class="co"># brm(file=) 已把模型缓存在 tmpdata/，重渲时自动加载，无需再 saveRDS</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb27-35"><a href="" aria-label="35"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -718,7 +711,8 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha (\theta_p - \tau_{ik}) \big)
 <span id="cb28-34"><a href="" aria-label="34"></a>  <span class="at">cores =</span> <span class="dv">4</span>, <span class="co"># 并行加速</span></span>
 <span id="cb28-35"><a href="" aria-label="35"></a>  <span class="at">seed =</span> <span class="dv">1234</span>, <span class="co"># 结果可重复</span></span>
 <span id="cb28-36"><a href="" aria-label="36"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>) <span class="co"># 避免采样发散</span></span>
-<span id="cb28-37"><a href="" aria-label="37"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-37"><a href="" aria-label="37"></a>  <span class="at">file =</span> <span class="st">"tmpdata/lec13_irt_grm_1pl"</span>,  <span class="co"># 缓存：存在即加载</span></span>
+<span id="cb28-38"><a href="" aria-label="38"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -869,19 +863,21 @@ scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
 <span id="cb39-31"><a href="" aria-label="31"></a>  <span class="co"># 颜色调整</span></span>
 <span id="cb39-32"><a href="" aria-label="32"></a>  <span class="fu">scale_color_viridis_d</span>(<span class="at">option =</span> <span class="st">"plasma"</span>, <span class="at">end =</span> <span class="fl">0.9</span>)</span>
 <span id="cb39-33"><a href="" aria-label="33"></a></span>
-<span id="cb39-34"><a href="" aria-label="34"></a><span class="fu">print</span>(p1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb39-34"><a href="" aria-label="34"></a><span class="fu">print</span>(p1)</span>
+<span id="cb39-35"><a href="" aria-label="35"></a><span class="co">#ggsave("icc_curve_grm_apa.png", width = 8, height = 6, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-8-1.png" width="960"></p>
+<div id="fig-icc-grm-1pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-icc-grm-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-icc-grm-1pl-1.png" id="fig-icc-grm-1pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-icc-grm-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
 </figure>
 </div>
 </div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="" aria-label="1"></a><span class="co">#ggsave("icc_curve_grm_apa.png", width = 8, height = 6, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 </div>
 </section>
 <section class="slide level2">
@@ -949,9 +945,9 @@ posterior\propto likelihood \cdot prior
 <div style="text-align: center;">
 <p><code>family = brmsfamily(family = "&lt;family&gt;" , link = "&lt;link&gt;")</code></p>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="" aria-label="1"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"bernoulli"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)          <span class="co"># 二分数据</span></span>
-<span id="cb41-2"><a href="" aria-label="2"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)         <span class="co"># 有序多级数据（如 Likert 量表）</span></span>
-<span id="cb41-3"><a href="" aria-label="3"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"exgaussian"</span>, <span class="at">link_sigma =</span> <span class="st">"log"</span>, <span class="at">link_beta =</span> <span class="st">"log"</span>)  <span class="co"># 反应时</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="" aria-label="1"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"bernoulli"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)          <span class="co"># 二分数据</span></span>
+<span id="cb40-2"><a href="" aria-label="2"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)         <span class="co"># 有序多级数据（如 Likert 量表）</span></span>
+<span id="cb40-3"><a href="" aria-label="3"></a>family <span class="ot">=</span> <span class="fu">brmsfamily</span>(<span class="st">"exgaussian"</span>, <span class="at">link_sigma =</span> <span class="st">"log"</span>, <span class="at">link_beta =</span> <span class="st">"log"</span>)  <span class="co"># 反应时</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -1032,9 +1028,9 @@ posterior\propto likelihood \cdot prior
 <li>两个协变量的交互可通过 : 指定；* 是简写，等价于主效应 + 交互：</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="" aria-label="1"></a>y <span class="sc">~</span> x1 <span class="sc">*</span> x2 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person)</span>
-<span id="cb42-2"><a href="" aria-label="2"></a><span class="co"># 等价于</span></span>
-<span id="cb42-3"><a href="" aria-label="3"></a>y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1<span class="sc">:</span>x2 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="" aria-label="1"></a>y <span class="sc">~</span> x1 <span class="sc">*</span> x2 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person)</span>
+<span id="cb41-2"><a href="" aria-label="2"></a><span class="co"># 等价于</span></span>
+<span id="cb41-3"><a href="" aria-label="3"></a>y <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x1<span class="sc">:</span>x2 <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -1043,15 +1039,15 @@ posterior\propto likelihood \cdot prior
 <ul>
 <li>利用 <code>brms::bf()</code> 同时建模多个分布参数（如 <code>mu</code>, <code>disc</code>, <code>sigma</code>）：</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="" aria-label="1"></a>formula <span class="sc">~</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb43-2"><a href="" aria-label="2"></a>   y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb43-3"><a href="" aria-label="3"></a>   pars2 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb43-4"><a href="" aria-label="4"></a>   pars3 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb43-5"><a href="" aria-label="5"></a>   ...</span>
-<span id="cb43-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb44-2"><a href="" aria-label="2"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb44-3"><a href="" aria-label="3"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="co"># 允许区分度 vary by item</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="" aria-label="1"></a>formula <span class="sc">~</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb42-2"><a href="" aria-label="2"></a>   y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb42-3"><a href="" aria-label="3"></a>   pars2 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb42-4"><a href="" aria-label="4"></a>   pars3 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb42-5"><a href="" aria-label="5"></a>   ...</span>
+<span id="cb42-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb43-2"><a href="" aria-label="2"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb43-3"><a href="" aria-label="3"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="co"># 允许区分度 vary by item</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>使用 <code>|i|</code> 和 <code>|p|</code> 语法表示item/person 内不同参数之间相关。</li>
 </ul>
@@ -1067,20 +1063,20 @@ posterior\propto likelihood \cdot prior
 <ul>
 <li>在brms中可以表达为：</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-label="1"></a>formula <span class="sc">~</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb45-2"><a href="" aria-label="2"></a>   y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb45-3"><a href="" aria-label="3"></a>   pars2 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb45-4"><a href="" aria-label="4"></a>   pars3 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
-<span id="cb45-5"><a href="" aria-label="5"></a>   <span class="at">nl =</span> <span class="cn">TRUE</span></span>
-<span id="cb45-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="" aria-label="1"></a>formula <span class="sc">~</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb44-2"><a href="" aria-label="2"></a>   y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb44-3"><a href="" aria-label="3"></a>   pars2 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb44-4"><a href="" aria-label="4"></a>   pars3 <span class="sc">~</span> <span class="er">$</span><span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>p<span class="sc">|</span> person),</span>
+<span id="cb44-5"><a href="" aria-label="5"></a>   <span class="at">nl =</span> <span class="cn">TRUE</span></span>
+<span id="cb44-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>如 <span class="math inline">\(\alpha_i(\theta_p + \xi_i)\)</span>），需用 <code>nl = TRUE</code>：</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb46-2"><a href="" aria-label="2"></a>  r2 <span class="sc">~</span> <span class="fu">inv_logit</span>(eta),</span>
-<span id="cb46-3"><a href="" aria-label="3"></a>  eta <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person),</span>
-<span id="cb46-4"><a href="" aria-label="4"></a>  <span class="at">nl =</span> <span class="cn">TRUE</span></span>
-<span id="cb46-5"><a href="" aria-label="5"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb45-2"><a href="" aria-label="2"></a>  r2 <span class="sc">~</span> <span class="fu">inv_logit</span>(eta),</span>
+<span id="cb45-3"><a href="" aria-label="3"></a>  eta <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> person),</span>
+<span id="cb45-4"><a href="" aria-label="4"></a>  <span class="at">nl =</span> <span class="cn">TRUE</span></span>
+<span id="cb45-5"><a href="" aria-label="5"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -1092,10 +1088,10 @@ posterior\propto likelihood \cdot prior
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-label="1"></a>prior <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb47-2"><a href="" aria-label="2"></a>  brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"normal(0, 3)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"person"</span>),</span>
-<span id="cb47-3"><a href="" aria-label="3"></a>  brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"lkj(2)"</span>, <span class="at">class =</span> <span class="st">"cor"</span>, <span class="at">group =</span> <span class="st">"item"</span>)</span>
-<span id="cb47-4"><a href="" aria-label="4"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="" aria-label="1"></a>prior <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb46-2"><a href="" aria-label="2"></a>  brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"normal(0, 3)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"person"</span>),</span>
+<span id="cb46-3"><a href="" aria-label="3"></a>  brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"lkj(2)"</span>, <span class="at">class =</span> <span class="st">"cor"</span>, <span class="at">group =</span> <span class="st">"item"</span>)</span>
+<span id="cb46-4"><a href="" aria-label="4"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><code>brms</code> 并不直接操作 Stan程序内部用于表示模型参数的实际变量名，因为它们不能直接反映我们定义的变量名(如person, item)，而只是精确对应了模型的数据结构和采样需求。</p>
@@ -1138,7 +1134,7 @@ posterior\propto likelihood \cdot prior
 <ul>
 <li>固定参数（用于模型识别）：</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"constant(1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"person"</span>)  <span class="co"># 2PL 常用</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">set_prior</span>(<span class="st">"constant(1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"person"</span>)  <span class="co"># 2PL 常用</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
@@ -1190,12 +1186,12 @@ posterior\propto likelihood \cdot prior
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="" aria-label="1"></a>df_raw <span class="ot">&lt;-</span> bruceR<span class="sc">::</span><span class="fu">import</span>(<span class="st">'data/Data_Raw_HPP_Multi_Site_Share.csv'</span>)</span>
-<span id="cb49-2"><a href="" aria-label="2"></a></span>
-<span id="cb49-3"><a href="" aria-label="3"></a><span class="co"># 筛选站点为"Tsinghua"的数据</span></span>
-<span id="cb49-4"><a href="" aria-label="4"></a>df <span class="ot">&lt;-</span> df_raw <span class="sc">%&gt;%</span></span>
-<span id="cb49-5"><a href="" aria-label="5"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(Site <span class="sc">==</span> <span class="st">"Tsinghua"</span>)</span>
-<span id="cb49-6"><a href="" aria-label="6"></a>df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="" aria-label="1"></a>df_raw <span class="ot">&lt;-</span> bruceR<span class="sc">::</span><span class="fu">import</span>(<span class="st">'data/Data_Raw_HPP_Multi_Site_Share.csv'</span>)</span>
+<span id="cb48-2"><a href="" aria-label="2"></a></span>
+<span id="cb48-3"><a href="" aria-label="3"></a><span class="co"># 筛选站点为"Tsinghua"的数据</span></span>
+<span id="cb48-4"><a href="" aria-label="4"></a>df <span class="ot">&lt;-</span> df_raw <span class="sc">%&gt;%</span></span>
+<span id="cb48-5"><a href="" aria-label="5"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(Site <span class="sc">==</span> <span class="st">"Tsinghua"</span>)</span>
+<span id="cb48-6"><a href="" aria-label="6"></a>df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>        Site  age sex monogamous romantic health exercise eatdrink gluctot
@@ -6456,28 +6452,28 @@ posterior\propto likelihood \cdot prior
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="" aria-label="1"></a><span class="co"># 检查 stress1–stress14 是否存在</span></span>
-<span id="cb51-2"><a href="" aria-label="2"></a>stress_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"stress"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">14</span>)</span>
-<span id="cb51-3"><a href="" aria-label="3"></a>missing <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(stress_cols, <span class="fu">names</span>(df))</span>
-<span id="cb51-4"><a href="" aria-label="4"></a><span class="cf">if</span> (<span class="fu">length</span>(missing) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">"缺失题目列: "</span>, <span class="fu">paste</span>(missing, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
-<span id="cb51-5"><a href="" aria-label="5"></a></span>
-<span id="cb51-6"><a href="" aria-label="6"></a><span class="co"># 随机抽取 100 名被试并转为长格式</span></span>
-<span id="cb51-7"><a href="" aria-label="7"></a><span class="fu">set.seed</span>(<span class="dv">12345</span>)</span>
-<span id="cb51-8"><a href="" aria-label="8"></a>df_pss_long <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb51-9"><a href="" aria-label="9"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(tidyselect<span class="sc">::</span><span class="fu">all_of</span>(stress_cols)) <span class="sc">%&gt;%</span></span>
-<span id="cb51-10"><a href="" aria-label="10"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">subject =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>()) <span class="sc">%&gt;%</span></span>
-<span id="cb51-11"><a href="" aria-label="11"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">subject =</span> <span class="fu">paste</span>(<span class="st">"s"</span>, subject, <span class="at">sep =</span> <span class="st">""</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb51-12"><a href="" aria-label="12"></a>  <span class="co"># 随机选择100个人的数据作为测试</span></span>
-<span id="cb51-13"><a href="" aria-label="13"></a>  dplyr<span class="sc">::</span><span class="fu">slice_sample</span>(<span class="at">n=</span><span class="dv">100</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb51-14"><a href="" aria-label="14"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(subject, tidyselect<span class="sc">::</span><span class="fu">all_of</span>(stress_cols)) <span class="sc">%&gt;%</span></span>
-<span id="cb51-15"><a href="" aria-label="15"></a>  <span class="co"># 转为长格式</span></span>
-<span id="cb51-16"><a href="" aria-label="16"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(</span>
-<span id="cb51-17"><a href="" aria-label="17"></a>      <span class="at">cols=</span>tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">"stress"</span>),</span>
-<span id="cb51-18"><a href="" aria-label="18"></a>      <span class="at">names_to =</span> <span class="st">"item"</span>,</span>
-<span id="cb51-19"><a href="" aria-label="19"></a>      <span class="at">values_to =</span> <span class="st">"resp"</span></span>
-<span id="cb51-20"><a href="" aria-label="20"></a>  )</span>
-<span id="cb51-21"><a href="" aria-label="21"></a></span>
-<span id="cb51-22"><a href="" aria-label="22"></a><span class="fu">head</span>(df_pss_long)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="" aria-label="1"></a><span class="co"># 检查 stress1–stress14 是否存在</span></span>
+<span id="cb50-2"><a href="" aria-label="2"></a>stress_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"stress"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">14</span>)</span>
+<span id="cb50-3"><a href="" aria-label="3"></a>missing <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(stress_cols, <span class="fu">names</span>(df))</span>
+<span id="cb50-4"><a href="" aria-label="4"></a><span class="cf">if</span> (<span class="fu">length</span>(missing) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">"缺失题目列: "</span>, <span class="fu">paste</span>(missing, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
+<span id="cb50-5"><a href="" aria-label="5"></a></span>
+<span id="cb50-6"><a href="" aria-label="6"></a><span class="co"># 随机抽取 100 名被试并转为长格式</span></span>
+<span id="cb50-7"><a href="" aria-label="7"></a><span class="fu">set.seed</span>(<span class="dv">12345</span>)</span>
+<span id="cb50-8"><a href="" aria-label="8"></a>df_pss_long <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb50-9"><a href="" aria-label="9"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(tidyselect<span class="sc">::</span><span class="fu">all_of</span>(stress_cols)) <span class="sc">%&gt;%</span></span>
+<span id="cb50-10"><a href="" aria-label="10"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">subject =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>()) <span class="sc">%&gt;%</span></span>
+<span id="cb50-11"><a href="" aria-label="11"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">subject =</span> <span class="fu">paste</span>(<span class="st">"s"</span>, subject, <span class="at">sep =</span> <span class="st">""</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb50-12"><a href="" aria-label="12"></a>  <span class="co"># 随机选择100个人的数据作为测试</span></span>
+<span id="cb50-13"><a href="" aria-label="13"></a>  dplyr<span class="sc">::</span><span class="fu">slice_sample</span>(<span class="at">n=</span><span class="dv">100</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb50-14"><a href="" aria-label="14"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(subject, tidyselect<span class="sc">::</span><span class="fu">all_of</span>(stress_cols)) <span class="sc">%&gt;%</span></span>
+<span id="cb50-15"><a href="" aria-label="15"></a>  <span class="co"># 转为长格式</span></span>
+<span id="cb50-16"><a href="" aria-label="16"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(</span>
+<span id="cb50-17"><a href="" aria-label="17"></a>      <span class="at">cols=</span>tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">"stress"</span>),</span>
+<span id="cb50-18"><a href="" aria-label="18"></a>      <span class="at">names_to =</span> <span class="st">"item"</span>,</span>
+<span id="cb50-19"><a href="" aria-label="19"></a>      <span class="at">values_to =</span> <span class="st">"resp"</span></span>
+<span id="cb50-20"><a href="" aria-label="20"></a>  )</span>
+<span id="cb50-21"><a href="" aria-label="21"></a></span>
+<span id="cb50-22"><a href="" aria-label="22"></a><span class="fu">head</span>(df_pss_long)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 3
@@ -6510,51 +6506,51 @@ posterior\propto likelihood \cdot prior
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-label="1"></a><span class="co"># 1. 模型公式（bernoulli("logit")家族对应1PL，无区分度参数）</span></span>
-<span id="cb53-2"><a href="" aria-label="2"></a>irt_formula_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb53-3"><a href="" aria-label="3"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),</span>
-<span id="cb53-4"><a href="" aria-label="4"></a>  <span class="co">#family = (bernoulli("logit"))</span></span>
-<span id="cb53-5"><a href="" aria-label="5"></a>  <span class="at">family =</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)  <span class="co"># logit链接适配有序数据</span></span>
-<span id="cb53-6"><a href="" aria-label="6"></a>)</span>
-<span id="cb53-7"><a href="" aria-label="7"></a></span>
-<span id="cb53-8"><a href="" aria-label="8"></a><span class="co"># 2. 设定先验（弱信息先验，避免干扰数据）# 可以先用brms内置的先验</span></span>
-<span id="cb53-9"><a href="" aria-label="9"></a><span class="co">#irt_prior_1pl &lt;- c(</span></span>
-<span id="cb53-10"><a href="" aria-label="10"></a><span class="co">#  # 被试潜在特质标准差</span></span>
-<span id="cb53-11"><a href="" aria-label="11"></a><span class="co">#  brms::prior("normal(0, 2)", class = "...", group = "..."),</span></span>
-<span id="cb53-12"><a href="" aria-label="12"></a><span class="co">#  # 项目易度标准差</span></span>
-<span id="cb53-13"><a href="" aria-label="13"></a><span class="co">#  brms::prior("normal(0, 2)", class = "...", group = "..."),</span></span>
-<span id="cb53-14"><a href="" aria-label="14"></a><span class="co">#  # 全局阈值参数：正态先验（确保阈值有序且范围合理）</span></span>
-<span id="cb53-15"><a href="" aria-label="15"></a><span class="co">#  brms::prior("normal(0, 5)", class = "Intercept")</span></span>
-<span id="cb53-16"><a href="" aria-label="16"></a><span class="co">#)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="" aria-label="1"></a><span class="co"># 1. 模型公式（bernoulli("logit")家族对应1PL，无区分度参数）</span></span>
+<span id="cb52-2"><a href="" aria-label="2"></a>irt_formula_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb52-3"><a href="" aria-label="3"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),</span>
+<span id="cb52-4"><a href="" aria-label="4"></a>  <span class="co">#family = (bernoulli("logit"))</span></span>
+<span id="cb52-5"><a href="" aria-label="5"></a>  <span class="at">family =</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)  <span class="co"># logit链接适配有序数据</span></span>
+<span id="cb52-6"><a href="" aria-label="6"></a>)</span>
+<span id="cb52-7"><a href="" aria-label="7"></a></span>
+<span id="cb52-8"><a href="" aria-label="8"></a><span class="co"># 2. 设定先验（弱信息先验，避免干扰数据）# 可以先用brms内置的先验</span></span>
+<span id="cb52-9"><a href="" aria-label="9"></a><span class="co">#irt_prior_1pl &lt;- c(</span></span>
+<span id="cb52-10"><a href="" aria-label="10"></a><span class="co">#  # 被试潜在特质标准差</span></span>
+<span id="cb52-11"><a href="" aria-label="11"></a><span class="co">#  brms::prior("normal(0, 2)", class = "...", group = "..."),</span></span>
+<span id="cb52-12"><a href="" aria-label="12"></a><span class="co">#  # 项目易度标准差</span></span>
+<span id="cb52-13"><a href="" aria-label="13"></a><span class="co">#  brms::prior("normal(0, 2)", class = "...", group = "..."),</span></span>
+<span id="cb52-14"><a href="" aria-label="14"></a><span class="co">#  # 全局阈值参数：正态先验（确保阈值有序且范围合理）</span></span>
+<span id="cb52-15"><a href="" aria-label="15"></a><span class="co">#  brms::prior("normal(0, 5)", class = "Intercept")</span></span>
+<span id="cb52-16"><a href="" aria-label="16"></a><span class="co">#)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="" aria-label="1"></a><span class="co"># 3. 拟合模型（MCMC采样，确保收敛性）</span></span>
-<span id="cb54-2"><a href="" aria-label="2"></a>irt_fit_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-label="1"></a><span class="co"># 3. 拟合模型（MCMC采样，确保收敛性）</span></span>
+<span id="cb53-2"><a href="" aria-label="2"></a>irt_fit_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<span id="cb53-3"><a href="" aria-label="3"></a>  <span class="at">formula =</span> irt_formula_1pl,</span>
+<span id="cb53-4"><a href="" aria-label="4"></a>  <span class="co"># prior = ...,</span></span>
+<span id="cb53-5"><a href="" aria-label="5"></a>  <span class="at">data =</span> df_pss_long,</span>
+<span id="cb53-6"><a href="" aria-label="6"></a>  <span class="at">file =</span> <span class="st">"tmpdata/lec13_pss_1pl"</span>,  <span class="co"># 缓存：存在即加载</span></span>
+<span id="cb53-7"><a href="" aria-label="7"></a>  <span class="at">chains =</span> <span class="dv">4</span>,          <span class="co"># 4条链验证收敛</span></span>
+<span id="cb53-8"><a href="" aria-label="8"></a>  <span class="at">iter =</span> <span class="dv">2000</span>,         <span class="co"># 总迭代（1000次预热+1000次推断）</span></span>
+<span id="cb53-9"><a href="" aria-label="9"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
+<span id="cb53-10"><a href="" aria-label="10"></a>  <span class="at">cores =</span> <span class="dv">4</span>,           <span class="co"># 并行加速</span></span>
+<span id="cb53-11"><a href="" aria-label="11"></a>  <span class="at">seed =</span> <span class="dv">1234</span>,         <span class="co"># 结果可重复</span></span>
+<span id="cb53-12"><a href="" aria-label="12"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>)  <span class="co"># 避免采样发散</span></span>
+<span id="cb53-13"><a href="" aria-label="13"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="" aria-label="1"></a><span class="co"># 可以查看brms使用的priors是什么</span></span>
+<span id="cb54-2"><a href="" aria-label="2"></a>brms<span class="sc">::</span><span class="fu">get_prior</span>(</span>
 <span id="cb54-3"><a href="" aria-label="3"></a>  <span class="at">formula =</span> irt_formula_1pl,</span>
-<span id="cb54-4"><a href="" aria-label="4"></a>  <span class="co"># prior = ...,</span></span>
-<span id="cb54-5"><a href="" aria-label="5"></a>  <span class="at">data =</span> df_pss_long,</span>
-<span id="cb54-6"><a href="" aria-label="6"></a>  <span class="at">file =</span> <span class="st">"tmpdata/lec13_pss_1pl"</span>,  <span class="co"># 缓存：存在即加载</span></span>
-<span id="cb54-7"><a href="" aria-label="7"></a>  <span class="at">chains =</span> <span class="dv">4</span>,          <span class="co"># 4条链验证收敛</span></span>
-<span id="cb54-8"><a href="" aria-label="8"></a>  <span class="at">iter =</span> <span class="dv">2000</span>,         <span class="co"># 总迭代（1000次预热+1000次推断）</span></span>
-<span id="cb54-9"><a href="" aria-label="9"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
-<span id="cb54-10"><a href="" aria-label="10"></a>  <span class="at">cores =</span> <span class="dv">4</span>,           <span class="co"># 并行加速</span></span>
-<span id="cb54-11"><a href="" aria-label="11"></a>  <span class="at">seed =</span> <span class="dv">1234</span>,         <span class="co"># 结果可重复</span></span>
-<span id="cb54-12"><a href="" aria-label="12"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>)  <span class="co"># 避免采样发散</span></span>
-<span id="cb54-13"><a href="" aria-label="13"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="" aria-label="1"></a><span class="co"># 可以查看brms使用的priors是什么</span></span>
-<span id="cb55-2"><a href="" aria-label="2"></a>brms<span class="sc">::</span><span class="fu">get_prior</span>(</span>
-<span id="cb55-3"><a href="" aria-label="3"></a>  <span class="at">formula =</span> irt_formula_1pl,</span>
-<span id="cb55-4"><a href="" aria-label="4"></a>  <span class="at">data =</span> df_pss_long</span>
-<span id="cb55-5"><a href="" aria-label="5"></a>  <span class="co"># family 由 brms::bf() 中的 cumulative 决定，勿再传入 bernoulli</span></span>
-<span id="cb55-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb54-4"><a href="" aria-label="4"></a>  <span class="at">data =</span> df_pss_long</span>
+<span id="cb54-5"><a href="" aria-label="5"></a>  <span class="co"># family 由 brms::bf() 中的 cumulative 决定，勿再传入 bernoulli</span></span>
+<span id="cb54-6"><a href="" aria-label="6"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>                prior     class      coef   group resp dpar nlpar lb ub tag
@@ -6582,7 +6578,7 @@ posterior\propto likelihood \cdot prior
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="" aria-label="1"></a><span class="fu">summary</span>(irt_fit_1pl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="" aria-label="1"></a><span class="fu">summary</span>(irt_fit_1pl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code> Family: cumulative 
@@ -6620,25 +6616,30 @@ scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="" aria-label="1"></a><span class="co"># 1PL 收敛可视化（迹图+密度图）</span></span>
-<span id="cb59-2"><a href="" aria-label="2"></a>param_1pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>)</span>
-<span id="cb59-3"><a href="" aria-label="3"></a></span>
-<span id="cb59-4"><a href="" aria-label="4"></a>p1_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(irt_fit_1pl, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb59-5"><a href="" aria-label="5"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 1PL Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb59-6"><a href="" aria-label="6"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))<span class="sc">+</span></span>
-<span id="cb59-7"><a href="" aria-label="7"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>()</span>
-<span id="cb59-8"><a href="" aria-label="8"></a></span>
-<span id="cb59-9"><a href="" aria-label="9"></a>p1_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(irt_fit_1pl, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb59-10"><a href="" aria-label="10"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 1PL Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb59-11"><a href="" aria-label="11"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))<span class="sc">+</span></span>
-<span id="cb59-12"><a href="" aria-label="12"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>()</span>
-<span id="cb59-13"><a href="" aria-label="13"></a></span>
-<span id="cb59-14"><a href="" aria-label="14"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p1_trace, p1_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="" aria-label="1"></a><span class="co"># 1PL 收敛可视化（迹图+密度图）</span></span>
+<span id="cb58-2"><a href="" aria-label="2"></a>param_1pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>)</span>
+<span id="cb58-3"><a href="" aria-label="3"></a></span>
+<span id="cb58-4"><a href="" aria-label="4"></a>p1_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(irt_fit_1pl, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb58-5"><a href="" aria-label="5"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 1PL Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb58-6"><a href="" aria-label="6"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))<span class="sc">+</span></span>
+<span id="cb58-7"><a href="" aria-label="7"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>()</span>
+<span id="cb58-8"><a href="" aria-label="8"></a></span>
+<span id="cb58-9"><a href="" aria-label="9"></a>p1_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(irt_fit_1pl, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb58-10"><a href="" aria-label="10"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 1PL Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb58-11"><a href="" aria-label="11"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))<span class="sc">+</span></span>
+<span id="cb58-12"><a href="" aria-label="12"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>()</span>
+<span id="cb58-13"><a href="" aria-label="13"></a></span>
+<span id="cb58-14"><a href="" aria-label="14"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p1_trace, p1_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-15-1.png" width="960"></p>
+<div id="fig-trace-pss-1pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-trace-pss-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-trace-pss-1pl-1.png" id="fig-trace-pss-1pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-trace-pss-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2
+</figcaption>
 </figure>
 </div>
 </div>
@@ -6674,10 +6675,10 @@ scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
 <p><strong>2PL 模型（带区分度）</strong></p>
 <p>2PL 模型允许<strong>题目具有不同区分度（discrimination），</strong>反映题目对潜在特质的敏感程度。区分度越高，题目在能力阈值附近的斜率越陡。</p>
 <p>在 <code>brms</code> 中，无需使用复杂的非线性公式<code>nl = TRUE</code>，而采用更简洁的<strong>分布参数建模（distributional modeling）</strong>：</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb60-2"><a href="" aria-label="2"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),</span>
-<span id="cb60-3"><a href="" aria-label="3"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item)</span>
-<span id="cb60-4"><a href="" aria-label="4"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="" aria-label="1"></a>brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb59-2"><a href="" aria-label="2"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),</span>
+<span id="cb59-3"><a href="" aria-label="3"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item)</span>
+<span id="cb59-4"><a href="" aria-label="4"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>其中：</p>
 <ul>
 <li><code>disc</code> 是 <code>brms</code> 内置的区分度参数；</li>
@@ -6705,41 +6706,41 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha_i (\theta_p - \tau_{ik}) \big)
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="" aria-label="1"></a><span class="co"># 1. 设定先验（新增区分度参数的先验）</span></span>
-<span id="cb61-2"><a href="" aria-label="2"></a>prior_2pl <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb61-3"><a href="" aria-label="3"></a>  <span class="co"># 被试特质标准差：固定为1（解决模型识别问题，IRT核心设定）</span></span>
-<span id="cb61-4"><a href="" aria-label="4"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"constant(1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"subject"</span>),</span>
-<span id="cb61-5"><a href="" aria-label="5"></a>  <span class="co"># 项目易度标准差：与1PL一致，保证可比性</span></span>
-<span id="cb61-6"><a href="" aria-label="6"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"item"</span>),</span>
-<span id="cb61-7"><a href="" aria-label="7"></a>  <span class="co"># 项目区分度（disc参数）标准差：对数正态先验（确保 alpha_i &gt; 0，弱信息）</span></span>
-<span id="cb61-8"><a href="" aria-label="8"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 0.5)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"item"</span>, <span class="at">dpar =</span> <span class="st">"disc"</span>),</span>
-<span id="cb61-9"><a href="" aria-label="9"></a>  <span class="co"># 全局阈值参数：与1PL一致，保证可比性</span></span>
-<span id="cb61-10"><a href="" aria-label="10"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 2)"</span>, <span class="at">class =</span> <span class="st">"Intercept"</span>)</span>
-<span id="cb61-11"><a href="" aria-label="11"></a>)</span>
-<span id="cb61-12"><a href="" aria-label="12"></a></span>
-<span id="cb61-13"><a href="" aria-label="13"></a><span class="co"># 2. 模型公式（新增disc参数预测项目区分度）</span></span>
-<span id="cb61-14"><a href="" aria-label="14"></a>formula_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
-<span id="cb61-15"><a href="" aria-label="15"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),  <span class="co"># |i|关联项目易度与区分度</span></span>
-<span id="cb61-16"><a href="" aria-label="16"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item),                  <span class="co"># 独立估计每个项目的区分度</span></span>
-<span id="cb61-17"><a href="" aria-label="17"></a>  <span class="at">family =</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
-<span id="cb61-18"><a href="" aria-label="18"></a>)</span>
-<span id="cb61-19"><a href="" aria-label="19"></a></span>
-<span id="cb61-20"><a href="" aria-label="20"></a><span class="co"># 3. 拟合模型（参数与1PL一致，保证对比公平性）</span></span>
-<span id="cb61-21"><a href="" aria-label="21"></a>fit_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
-<span id="cb61-22"><a href="" aria-label="22"></a>  <span class="at">formula =</span> formula_2pl,</span>
-<span id="cb61-23"><a href="" aria-label="23"></a>  <span class="at">data =</span> clean_df,</span>
-<span id="cb61-24"><a href="" aria-label="24"></a>  <span class="at">file =</span> <span class="st">"tmpdata/lec13_irt_grm_2pl"</span>,  <span class="co"># 缓存：存在即加载</span></span>
-<span id="cb61-25"><a href="" aria-label="25"></a>  <span class="at">prior =</span> prior_2pl,</span>
-<span id="cb61-26"><a href="" aria-label="26"></a>  <span class="at">chains =</span> <span class="dv">4</span>,</span>
-<span id="cb61-27"><a href="" aria-label="27"></a>  <span class="at">iter =</span> <span class="dv">2000</span>,</span>
-<span id="cb61-28"><a href="" aria-label="28"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
-<span id="cb61-29"><a href="" aria-label="29"></a>  <span class="at">cores =</span> <span class="dv">4</span>,</span>
-<span id="cb61-30"><a href="" aria-label="30"></a>  <span class="at">seed =</span> <span class="dv">1234</span>,</span>
-<span id="cb61-31"><a href="" aria-label="31"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>)</span>
-<span id="cb61-32"><a href="" aria-label="32"></a>)</span>
-<span id="cb61-33"><a href="" aria-label="33"></a></span>
-<span id="cb61-34"><a href="" aria-label="34"></a><span class="co"># 模型已由 brm(file=) 缓存在 tmpdata/lec13_irt_grm_2pl.rds，重渲时自动加载</span></span>
-<span id="cb61-35"><a href="" aria-label="35"></a><span class="co">#fit_2pl</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="" aria-label="1"></a><span class="co"># 1. 设定先验（新增区分度参数的先验）</span></span>
+<span id="cb60-2"><a href="" aria-label="2"></a>prior_2pl <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb60-3"><a href="" aria-label="3"></a>  <span class="co"># 被试特质标准差：固定为1（解决模型识别问题，IRT核心设定）</span></span>
+<span id="cb60-4"><a href="" aria-label="4"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"constant(1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"subject"</span>),</span>
+<span id="cb60-5"><a href="" aria-label="5"></a>  <span class="co"># 项目易度标准差：与1PL一致，保证可比性</span></span>
+<span id="cb60-6"><a href="" aria-label="6"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 1)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"item"</span>),</span>
+<span id="cb60-7"><a href="" aria-label="7"></a>  <span class="co"># 项目区分度（disc参数）标准差：对数正态先验（确保 alpha_i &gt; 0，弱信息）</span></span>
+<span id="cb60-8"><a href="" aria-label="8"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 0.5)"</span>, <span class="at">class =</span> <span class="st">"sd"</span>, <span class="at">group =</span> <span class="st">"item"</span>, <span class="at">dpar =</span> <span class="st">"disc"</span>),</span>
+<span id="cb60-9"><a href="" aria-label="9"></a>  <span class="co"># 全局阈值参数：与1PL一致，保证可比性</span></span>
+<span id="cb60-10"><a href="" aria-label="10"></a>  brms<span class="sc">::</span><span class="fu">prior</span>(<span class="st">"normal(0, 2)"</span>, <span class="at">class =</span> <span class="st">"Intercept"</span>)</span>
+<span id="cb60-11"><a href="" aria-label="11"></a>)</span>
+<span id="cb60-12"><a href="" aria-label="12"></a></span>
+<span id="cb60-13"><a href="" aria-label="13"></a><span class="co"># 2. 模型公式（新增disc参数预测项目区分度）</span></span>
+<span id="cb60-14"><a href="" aria-label="14"></a>formula_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">bf</span>(</span>
+<span id="cb60-15"><a href="" aria-label="15"></a>  resp <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> subject),  <span class="co"># |i|关联项目易度与区分度</span></span>
+<span id="cb60-16"><a href="" aria-label="16"></a>  disc <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span>i<span class="sc">|</span> item),                  <span class="co"># 独立估计每个项目的区分度</span></span>
+<span id="cb60-17"><a href="" aria-label="17"></a>  <span class="at">family =</span> <span class="fu">brmsfamily</span>(<span class="st">"cumulative"</span>, <span class="at">link =</span> <span class="st">"logit"</span>)</span>
+<span id="cb60-18"><a href="" aria-label="18"></a>)</span>
+<span id="cb60-19"><a href="" aria-label="19"></a></span>
+<span id="cb60-20"><a href="" aria-label="20"></a><span class="co"># 3. 拟合模型（参数与1PL一致，保证对比公平性）</span></span>
+<span id="cb60-21"><a href="" aria-label="21"></a>fit_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(</span>
+<span id="cb60-22"><a href="" aria-label="22"></a>  <span class="at">formula =</span> formula_2pl,</span>
+<span id="cb60-23"><a href="" aria-label="23"></a>  <span class="at">data =</span> clean_df,</span>
+<span id="cb60-24"><a href="" aria-label="24"></a>  <span class="at">file =</span> <span class="st">"tmpdata/lec13_irt_grm_2pl"</span>,  <span class="co"># 缓存：存在即加载</span></span>
+<span id="cb60-25"><a href="" aria-label="25"></a>  <span class="at">prior =</span> prior_2pl,</span>
+<span id="cb60-26"><a href="" aria-label="26"></a>  <span class="at">chains =</span> <span class="dv">4</span>,</span>
+<span id="cb60-27"><a href="" aria-label="27"></a>  <span class="at">iter =</span> <span class="dv">2000</span>,</span>
+<span id="cb60-28"><a href="" aria-label="28"></a>  <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
+<span id="cb60-29"><a href="" aria-label="29"></a>  <span class="at">cores =</span> <span class="dv">4</span>,</span>
+<span id="cb60-30"><a href="" aria-label="30"></a>  <span class="at">seed =</span> <span class="dv">1234</span>,</span>
+<span id="cb60-31"><a href="" aria-label="31"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">adapt_delta =</span> <span class="fl">0.95</span>)</span>
+<span id="cb60-32"><a href="" aria-label="32"></a>)</span>
+<span id="cb60-33"><a href="" aria-label="33"></a></span>
+<span id="cb60-34"><a href="" aria-label="34"></a><span class="co"># 模型已由 brm(file=) 缓存在 tmpdata/lec13_irt_grm_2pl.rds，重渲时自动加载</span></span>
+<span id="cb60-35"><a href="" aria-label="35"></a><span class="co">#fit_2pl</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -6751,24 +6752,24 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha_i (\theta_p - \tau_{ik}) \big)
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="" aria-label="1"></a><span class="co"># 统一可视化风格为APA格式（papaja包的theme_apa()）</span></span>
-<span id="cb62-2"><a href="" aria-label="2"></a><span class="fu">theme_set</span>(papaja<span class="sc">::</span><span class="fu">theme_apa</span>())</span>
-<span id="cb62-3"><a href="" aria-label="3"></a></span>
-<span id="cb62-4"><a href="" aria-label="4"></a><span class="co"># 加载模型</span></span>
-<span id="cb62-5"><a href="" aria-label="5"></a><span class="co">#irt_fit &lt;- readRDS("tmpdata/lec13_irt_grm_1pl.rds")</span></span>
-<span id="cb62-6"><a href="" aria-label="6"></a><span class="co">#fit_2pl &lt;- readRDS("tmpdata/lec13_irt_grm_2pl.rds")</span></span>
-<span id="cb62-7"><a href="" aria-label="7"></a></span>
-<span id="cb62-8"><a href="" aria-label="8"></a></span>
-<span id="cb62-9"><a href="" aria-label="9"></a><span class="co"># 核心参数提取（用于模型评估可视化）</span></span>
-<span id="cb62-10"><a href="" aria-label="10"></a>param_1pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>)</span>
-<span id="cb62-11"><a href="" aria-label="11"></a>param_2pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>, <span class="st">"sd_item__disc_Intercept"</span>)</span>
-<span id="cb62-12"><a href="" aria-label="12"></a></span>
-<span id="cb62-13"><a href="" aria-label="13"></a><span class="co"># 核心数据提取（用于后续对比）</span></span>
-<span id="cb62-14"><a href="" aria-label="14"></a>clean_data <span class="ot">&lt;-</span> irt_fit<span class="sc">$</span>data  <span class="co"># 两种模型使用同一数据，保证对比公平性</span></span>
-<span id="cb62-15"><a href="" aria-label="15"></a>n_subj <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(clean_data<span class="sc">$</span>subject)</span>
-<span id="cb62-16"><a href="" aria-label="16"></a>n_item <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(clean_data<span class="sc">$</span>item)</span>
-<span id="cb62-17"><a href="" aria-label="17"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"分析数据：被试数=%d，项目数=%d，作答记录数=%d</span><span class="sc">\n</span><span class="st">"</span>,</span>
-<span id="cb62-18"><a href="" aria-label="18"></a>            n_subj, n_item, <span class="fu">nrow</span>(clean_data)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="" aria-label="1"></a><span class="co"># 统一可视化风格为APA格式（papaja包的theme_apa()）</span></span>
+<span id="cb61-2"><a href="" aria-label="2"></a><span class="fu">theme_set</span>(papaja<span class="sc">::</span><span class="fu">theme_apa</span>())</span>
+<span id="cb61-3"><a href="" aria-label="3"></a></span>
+<span id="cb61-4"><a href="" aria-label="4"></a><span class="co"># 加载模型</span></span>
+<span id="cb61-5"><a href="" aria-label="5"></a><span class="co">#irt_fit &lt;- readRDS("tmpdata/lec13_irt_grm_1pl.rds")</span></span>
+<span id="cb61-6"><a href="" aria-label="6"></a><span class="co">#fit_2pl &lt;- readRDS("tmpdata/lec13_irt_grm_2pl.rds")</span></span>
+<span id="cb61-7"><a href="" aria-label="7"></a></span>
+<span id="cb61-8"><a href="" aria-label="8"></a></span>
+<span id="cb61-9"><a href="" aria-label="9"></a><span class="co"># 核心参数提取（用于模型评估可视化）</span></span>
+<span id="cb61-10"><a href="" aria-label="10"></a>param_1pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>)</span>
+<span id="cb61-11"><a href="" aria-label="11"></a>param_2pl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sd_item__Intercept"</span>, <span class="st">"sd_subject__Intercept"</span>, <span class="st">"sd_item__disc_Intercept"</span>)</span>
+<span id="cb61-12"><a href="" aria-label="12"></a></span>
+<span id="cb61-13"><a href="" aria-label="13"></a><span class="co"># 核心数据提取（用于后续对比）</span></span>
+<span id="cb61-14"><a href="" aria-label="14"></a>clean_data <span class="ot">&lt;-</span> irt_fit<span class="sc">$</span>data  <span class="co"># 两种模型使用同一数据，保证对比公平性</span></span>
+<span id="cb61-15"><a href="" aria-label="15"></a>n_subj <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(clean_data<span class="sc">$</span>subject)</span>
+<span id="cb61-16"><a href="" aria-label="16"></a>n_item <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(clean_data<span class="sc">$</span>item)</span>
+<span id="cb61-17"><a href="" aria-label="17"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"分析数据：被试数=%d，项目数=%d，作答记录数=%d</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb61-18"><a href="" aria-label="18"></a>            n_subj, n_item, <span class="fu">nrow</span>(clean_data)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>分析数据：被试数=100，项目数=13，作答记录数=1300</code></pre>
@@ -6783,21 +6784,26 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha_i (\theta_p - \tau_{ik}) \big)
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="" aria-label="1"></a><span class="co"># 1. 1PL GRM收敛可视化（迹图+密度图）</span></span>
-<span id="cb64-2"><a href="" aria-label="2"></a>p1_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(irt_fit, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb64-3"><a href="" aria-label="3"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 1PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb64-4"><a href="" aria-label="4"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))  <span class="co"># APA标题居中</span></span>
-<span id="cb64-5"><a href="" aria-label="5"></a></span>
-<span id="cb64-6"><a href="" aria-label="6"></a>p1_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(irt_fit, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb64-7"><a href="" aria-label="7"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 1PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb64-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb64-9"><a href="" aria-label="9"></a></span>
-<span id="cb64-10"><a href="" aria-label="10"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p1_trace, p1_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="" aria-label="1"></a><span class="co"># 1. 1PL GRM收敛可视化（迹图+密度图）</span></span>
+<span id="cb63-2"><a href="" aria-label="2"></a>p1_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(irt_fit, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb63-3"><a href="" aria-label="3"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 1PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb63-4"><a href="" aria-label="4"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))  <span class="co"># APA标题居中</span></span>
+<span id="cb63-5"><a href="" aria-label="5"></a></span>
+<span id="cb63-6"><a href="" aria-label="6"></a>p1_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(irt_fit, <span class="at">pars =</span> param_1pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb63-7"><a href="" aria-label="7"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 1PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb63-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb63-9"><a href="" aria-label="9"></a></span>
+<span id="cb63-10"><a href="" aria-label="10"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p1_trace, p1_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-18-1.png" width="960"></p>
+<div id="fig-trace-grm-1pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-trace-grm-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-trace-grm-1pl-1.png" id="fig-trace-grm-1pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-trace-grm-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3
+</figcaption>
 </figure>
 </div>
 </div>
@@ -6811,21 +6817,26 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha_i (\theta_p - \tau_{ik}) \big)
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="" aria-label="1"></a><span class="co"># 2. 2PL GRM收敛可视化</span></span>
-<span id="cb65-2"><a href="" aria-label="2"></a>p2_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(fit_2pl, <span class="at">pars =</span> param_2pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb65-3"><a href="" aria-label="3"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 2PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb65-4"><a href="" aria-label="4"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb65-5"><a href="" aria-label="5"></a></span>
-<span id="cb65-6"><a href="" aria-label="6"></a>p2_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(fit_2pl, <span class="at">pars =</span> param_2pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">3</span>)) <span class="sc">+</span></span>
-<span id="cb65-7"><a href="" aria-label="7"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 2PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
-<span id="cb65-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb65-9"><a href="" aria-label="9"></a></span>
-<span id="cb65-10"><a href="" aria-label="10"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p2_trace, p2_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="" aria-label="1"></a><span class="co"># 2. 2PL GRM收敛可视化</span></span>
+<span id="cb64-2"><a href="" aria-label="2"></a>p2_trace <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_trace</span>(fit_2pl, <span class="at">pars =</span> param_2pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb64-3"><a href="" aria-label="3"></a>  <span class="fu">ggtitle</span>(<span class="st">"Trace Plots of 2PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb64-4"><a href="" aria-label="4"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb64-5"><a href="" aria-label="5"></a></span>
+<span id="cb64-6"><a href="" aria-label="6"></a>p2_dens <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">mcmc_dens</span>(fit_2pl, <span class="at">pars =</span> param_2pl, <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">ncol =</span> <span class="dv">3</span>)) <span class="sc">+</span></span>
+<span id="cb64-7"><a href="" aria-label="7"></a>  <span class="fu">ggtitle</span>(<span class="st">"Posterior Density Plots of 2PL GRM Core Parameters"</span>) <span class="sc">+</span></span>
+<span id="cb64-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb64-9"><a href="" aria-label="9"></a></span>
+<span id="cb64-10"><a href="" aria-label="10"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p2_trace, p2_dens, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">heights =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-19-1.png" width="960"></p>
+<div id="fig-trace-grm-2pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-trace-grm-2pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-trace-grm-2pl-1.png" id="fig-trace-grm-2pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-trace-grm-2pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4
+</figcaption>
 </figure>
 </div>
 </div>
@@ -6836,8 +6847,8 @@ P(y_{pi} \geq k) = \text{logit}^{-1} \big( \alpha_i (\theta_p - \tau_{ik}) \big)
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="" aria-label="1"></a><span class="co"># 计算LOO指标（leave-one-out交叉验证，避免过拟合）</span></span>
-<span id="cb66-2"><a href="" aria-label="2"></a>loo<span class="sc">::</span><span class="fu">loo</span>(irt_fit,fit_2pl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="" aria-label="1"></a><span class="co"># 计算LOO指标（leave-one-out交叉验证，避免过拟合）</span></span>
+<span id="cb65-2"><a href="" aria-label="2"></a>loo<span class="sc">::</span><span class="fu">loo</span>(irt_fit,fit_2pl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Output of model 'irt_fit':
@@ -6885,36 +6896,41 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="" aria-label="1"></a><span class="co"># 生成后验预测样本</span></span>
-<span id="cb68-2"><a href="" aria-label="2"></a>ppd_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">posterior_predict</span>(irt_fit, <span class="at">draws =</span> <span class="dv">1000</span>)</span>
-<span id="cb68-3"><a href="" aria-label="3"></a>ppd_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">posterior_predict</span>(fit_2pl, <span class="at">draws =</span> <span class="dv">1000</span>)</span>
-<span id="cb68-4"><a href="" aria-label="4"></a></span>
-<span id="cb68-5"><a href="" aria-label="5"></a><span class="co"># 1. Density图重叠（实际数据vs预测数据）</span></span>
-<span id="cb68-6"><a href="" aria-label="6"></a>p_ppc_dens_1pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_dens_overlay</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_1pl[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]) <span class="sc">+</span></span>
-<span id="cb68-7"><a href="" aria-label="7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"1PL GRM Posterior Predictive Density Overlap"</span>) <span class="sc">+</span></span>
-<span id="cb68-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb68-9"><a href="" aria-label="9"></a></span>
-<span id="cb68-10"><a href="" aria-label="10"></a>p_ppc_dens_2pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_dens_overlay</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_2pl[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]) <span class="sc">+</span></span>
-<span id="cb68-11"><a href="" aria-label="11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"2PL GRM Posterior Predictive Density Overlap"</span>) <span class="sc">+</span></span>
-<span id="cb68-12"><a href="" aria-label="12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb68-13"><a href="" aria-label="13"></a></span>
-<span id="cb68-14"><a href="" aria-label="14"></a><span class="co"># 2. 均值统计量对比（实际均值vs预测均值分布）</span></span>
-<span id="cb68-15"><a href="" aria-label="15"></a>p_ppc_mean_1pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_stat</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_1pl, <span class="at">stat =</span> <span class="st">"mean"</span>) <span class="sc">+</span></span>
-<span id="cb68-16"><a href="" aria-label="16"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"1PL GRM Posterior Predictive Mean Comparison"</span>) <span class="sc">+</span></span>
-<span id="cb68-17"><a href="" aria-label="17"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb68-18"><a href="" aria-label="18"></a></span>
-<span id="cb68-19"><a href="" aria-label="19"></a>p_ppc_mean_2pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_stat</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_2pl, <span class="at">stat =</span> <span class="st">"mean"</span>) <span class="sc">+</span></span>
-<span id="cb68-20"><a href="" aria-label="20"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"2PL GRM Posterior Predictive Mean Comparison"</span>) <span class="sc">+</span></span>
-<span id="cb68-21"><a href="" aria-label="21"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
-<span id="cb68-22"><a href="" aria-label="22"></a></span>
-<span id="cb68-23"><a href="" aria-label="23"></a><span class="co"># 组合PPC图</span></span>
-<span id="cb68-24"><a href="" aria-label="24"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p_ppc_dens_1pl, p_ppc_dens_2pl, p_ppc_mean_1pl, p_ppc_mean_2pl,</span>
-<span id="cb68-25"><a href="" aria-label="25"></a>             <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">nrow =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="" aria-label="1"></a><span class="co"># 生成后验预测样本</span></span>
+<span id="cb67-2"><a href="" aria-label="2"></a>ppd_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">posterior_predict</span>(irt_fit, <span class="at">draws =</span> <span class="dv">1000</span>)</span>
+<span id="cb67-3"><a href="" aria-label="3"></a>ppd_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">posterior_predict</span>(fit_2pl, <span class="at">draws =</span> <span class="dv">1000</span>)</span>
+<span id="cb67-4"><a href="" aria-label="4"></a></span>
+<span id="cb67-5"><a href="" aria-label="5"></a><span class="co"># 1. Density图重叠（实际数据vs预测数据）</span></span>
+<span id="cb67-6"><a href="" aria-label="6"></a>p_ppc_dens_1pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_dens_overlay</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_1pl[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]) <span class="sc">+</span></span>
+<span id="cb67-7"><a href="" aria-label="7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"1PL GRM Posterior Predictive Density Overlap"</span>) <span class="sc">+</span></span>
+<span id="cb67-8"><a href="" aria-label="8"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb67-9"><a href="" aria-label="9"></a></span>
+<span id="cb67-10"><a href="" aria-label="10"></a>p_ppc_dens_2pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_dens_overlay</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_2pl[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, ]) <span class="sc">+</span></span>
+<span id="cb67-11"><a href="" aria-label="11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"2PL GRM Posterior Predictive Density Overlap"</span>) <span class="sc">+</span></span>
+<span id="cb67-12"><a href="" aria-label="12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb67-13"><a href="" aria-label="13"></a></span>
+<span id="cb67-14"><a href="" aria-label="14"></a><span class="co"># 2. 均值统计量对比（实际均值vs预测均值分布）</span></span>
+<span id="cb67-15"><a href="" aria-label="15"></a>p_ppc_mean_1pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_stat</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_1pl, <span class="at">stat =</span> <span class="st">"mean"</span>) <span class="sc">+</span></span>
+<span id="cb67-16"><a href="" aria-label="16"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"1PL GRM Posterior Predictive Mean Comparison"</span>) <span class="sc">+</span></span>
+<span id="cb67-17"><a href="" aria-label="17"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb67-18"><a href="" aria-label="18"></a></span>
+<span id="cb67-19"><a href="" aria-label="19"></a>p_ppc_mean_2pl <span class="ot">&lt;-</span> bayesplot<span class="sc">::</span><span class="fu">ppc_stat</span>(<span class="at">y =</span> clean_data<span class="sc">$</span>resp, <span class="at">yrep =</span> ppd_2pl, <span class="at">stat =</span> <span class="st">"mean"</span>) <span class="sc">+</span></span>
+<span id="cb67-20"><a href="" aria-label="20"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Response Score"</span>, <span class="at">y =</span> <span class="st">"Density"</span>, <span class="at">title =</span> <span class="st">"2PL GRM Posterior Predictive Mean Comparison"</span>) <span class="sc">+</span></span>
+<span id="cb67-21"><a href="" aria-label="21"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>))</span>
+<span id="cb67-22"><a href="" aria-label="22"></a></span>
+<span id="cb67-23"><a href="" aria-label="23"></a><span class="co"># 组合PPC图</span></span>
+<span id="cb67-24"><a href="" aria-label="24"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p_ppc_dens_1pl, p_ppc_dens_2pl, p_ppc_mean_1pl, p_ppc_mean_2pl,</span>
+<span id="cb67-25"><a href="" aria-label="25"></a>             <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">nrow =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-21-1.png" width="960"></p>
+<div id="fig-ppc-grm" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-ppc-grm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-ppc-grm-1.png" id="fig-ppc-grm" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-ppc-grm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5
+</figcaption>
 </figure>
 </div>
 </div>
@@ -6928,33 +6944,33 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="" aria-label="1"></a><span class="co"># 提取被试随机效应（后验摘要）</span></span>
-<span id="cb69-2"><a href="" aria-label="2"></a>subj_ranef_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(irt_fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject</span>
-<span id="cb69-3"><a href="" aria-label="3"></a>subj_ranef_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(fit_2pl, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject</span>
-<span id="cb69-4"><a href="" aria-label="4"></a><span class="co"># 转换为数据框，并添加行名作为 subject ID</span></span>
-<span id="cb69-5"><a href="" aria-label="5"></a>subj_df_1pl <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_ranef_1pl) <span class="sc">%&gt;%</span></span>
-<span id="cb69-6"><a href="" aria-label="6"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb69-7"><a href="" aria-label="7"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
-<span id="cb69-8"><a href="" aria-label="8"></a>    <span class="at">Estimate =</span> Estimate.Intercept,</span>
-<span id="cb69-9"><a href="" aria-label="9"></a>    <span class="at">Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
-<span id="cb69-10"><a href="" aria-label="10"></a>    <span class="at">Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
-<span id="cb69-11"><a href="" aria-label="11"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb69-12"><a href="" aria-label="12"></a>  <span class="co"># 按 Estimate 排序</span></span>
-<span id="cb69-13"><a href="" aria-label="13"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(Estimate) <span class="sc">%&gt;%</span></span>
-<span id="cb69-14"><a href="" aria-label="14"></a>  <span class="co"># 添加排序后的编号（Person Number）</span></span>
-<span id="cb69-15"><a href="" aria-label="15"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Person_Number =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>())</span>
-<span id="cb69-16"><a href="" aria-label="16"></a></span>
-<span id="cb69-17"><a href="" aria-label="17"></a>subj_df_2pl <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_ranef_2pl) <span class="sc">%&gt;%</span></span>
-<span id="cb69-18"><a href="" aria-label="18"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb69-19"><a href="" aria-label="19"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
-<span id="cb69-20"><a href="" aria-label="20"></a>    <span class="at">Estimate =</span> Estimate.Intercept,</span>
-<span id="cb69-21"><a href="" aria-label="21"></a>    <span class="at">Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
-<span id="cb69-22"><a href="" aria-label="22"></a>    <span class="at">Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
-<span id="cb69-23"><a href="" aria-label="23"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb69-24"><a href="" aria-label="24"></a>  <span class="co"># 按 Estimate 排序</span></span>
-<span id="cb69-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(Estimate) <span class="sc">%&gt;%</span></span>
-<span id="cb69-26"><a href="" aria-label="26"></a>  <span class="co"># 添加排序后的编号（Person Number）</span></span>
-<span id="cb69-27"><a href="" aria-label="27"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Person_Number =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="" aria-label="1"></a><span class="co"># 提取被试随机效应（后验摘要）</span></span>
+<span id="cb68-2"><a href="" aria-label="2"></a>subj_ranef_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(irt_fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject</span>
+<span id="cb68-3"><a href="" aria-label="3"></a>subj_ranef_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(fit_2pl, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject</span>
+<span id="cb68-4"><a href="" aria-label="4"></a><span class="co"># 转换为数据框，并添加行名作为 subject ID</span></span>
+<span id="cb68-5"><a href="" aria-label="5"></a>subj_df_1pl <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_ranef_1pl) <span class="sc">%&gt;%</span></span>
+<span id="cb68-6"><a href="" aria-label="6"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb68-7"><a href="" aria-label="7"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
+<span id="cb68-8"><a href="" aria-label="8"></a>    <span class="at">Estimate =</span> Estimate.Intercept,</span>
+<span id="cb68-9"><a href="" aria-label="9"></a>    <span class="at">Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
+<span id="cb68-10"><a href="" aria-label="10"></a>    <span class="at">Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
+<span id="cb68-11"><a href="" aria-label="11"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb68-12"><a href="" aria-label="12"></a>  <span class="co"># 按 Estimate 排序</span></span>
+<span id="cb68-13"><a href="" aria-label="13"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(Estimate) <span class="sc">%&gt;%</span></span>
+<span id="cb68-14"><a href="" aria-label="14"></a>  <span class="co"># 添加排序后的编号（Person Number）</span></span>
+<span id="cb68-15"><a href="" aria-label="15"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Person_Number =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>())</span>
+<span id="cb68-16"><a href="" aria-label="16"></a></span>
+<span id="cb68-17"><a href="" aria-label="17"></a>subj_df_2pl <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_ranef_2pl) <span class="sc">%&gt;%</span></span>
+<span id="cb68-18"><a href="" aria-label="18"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb68-19"><a href="" aria-label="19"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
+<span id="cb68-20"><a href="" aria-label="20"></a>    <span class="at">Estimate =</span> Estimate.Intercept,</span>
+<span id="cb68-21"><a href="" aria-label="21"></a>    <span class="at">Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
+<span id="cb68-22"><a href="" aria-label="22"></a>    <span class="at">Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
+<span id="cb68-23"><a href="" aria-label="23"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb68-24"><a href="" aria-label="24"></a>  <span class="co"># 按 Estimate 排序</span></span>
+<span id="cb68-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(Estimate) <span class="sc">%&gt;%</span></span>
+<span id="cb68-26"><a href="" aria-label="26"></a>  <span class="co"># 添加排序后的编号（Person Number）</span></span>
+<span id="cb68-27"><a href="" aria-label="27"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Person_Number =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -6966,28 +6982,33 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="" aria-label="1"></a><span class="co"># 绘制 1pl 森林图（排序后）</span></span>
-<span id="cb70-2"><a href="" aria-label="2"></a>p_person_1pl <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_df_1pl, <span class="fu">aes</span>(<span class="at">x =</span> Estimate, <span class="at">y =</span> Person_Number)) <span class="sc">+</span></span>
-<span id="cb70-3"><a href="" aria-label="3"></a>  <span class="co"># 绘制 95% CI 区间</span></span>
-<span id="cb70-4"><a href="" aria-label="4"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper), <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray50"</span>, <span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb70-5"><a href="" aria-label="5"></a>  <span class="co"># 绘制后验均值点</span></span>
-<span id="cb70-6"><a href="" aria-label="6"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb70-7"><a href="" aria-label="7"></a>  <span class="co"># 标题和坐标轴标签</span></span>
-<span id="cb70-8"><a href="" aria-label="8"></a>  <span class="fu">labs</span>(</span>
-<span id="cb70-9"><a href="" aria-label="9"></a>    <span class="at">x =</span> <span class="st">"Estimate"</span>,</span>
-<span id="cb70-10"><a href="" aria-label="10"></a>    <span class="at">y =</span> <span class="st">"Person Number (Sorted)"</span>,</span>
-<span id="cb70-11"><a href="" aria-label="11"></a>    <span class="at">title =</span> <span class="st">"Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_1pl."</span></span>
-<span id="cb70-12"><a href="" aria-label="12"></a>  ) <span class="sc">+</span></span>
-<span id="cb70-13"><a href="" aria-label="13"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>() <span class="sc">+</span></span>
-<span id="cb70-14"><a href="" aria-label="14"></a>  <span class="co"># 确保 X 轴范围合理</span></span>
-<span id="cb70-15"><a href="" aria-label="15"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span>
-<span id="cb70-16"><a href="" aria-label="16"></a></span>
-<span id="cb70-17"><a href="" aria-label="17"></a>p_person_1pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="" aria-label="1"></a><span class="co"># 绘制 1pl 森林图（排序后）</span></span>
+<span id="cb69-2"><a href="" aria-label="2"></a>p_person_1pl <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_df_1pl, <span class="fu">aes</span>(<span class="at">x =</span> Estimate, <span class="at">y =</span> Person_Number)) <span class="sc">+</span></span>
+<span id="cb69-3"><a href="" aria-label="3"></a>  <span class="co"># 绘制 95% CI 区间</span></span>
+<span id="cb69-4"><a href="" aria-label="4"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper), <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray50"</span>, <span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb69-5"><a href="" aria-label="5"></a>  <span class="co"># 绘制后验均值点</span></span>
+<span id="cb69-6"><a href="" aria-label="6"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb69-7"><a href="" aria-label="7"></a>  <span class="co"># 标题和坐标轴标签</span></span>
+<span id="cb69-8"><a href="" aria-label="8"></a>  <span class="fu">labs</span>(</span>
+<span id="cb69-9"><a href="" aria-label="9"></a>    <span class="at">x =</span> <span class="st">"Estimate"</span>,</span>
+<span id="cb69-10"><a href="" aria-label="10"></a>    <span class="at">y =</span> <span class="st">"Person Number (Sorted)"</span>,</span>
+<span id="cb69-11"><a href="" aria-label="11"></a>    <span class="at">title =</span> <span class="st">"Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_1pl."</span></span>
+<span id="cb69-12"><a href="" aria-label="12"></a>  ) <span class="sc">+</span></span>
+<span id="cb69-13"><a href="" aria-label="13"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>() <span class="sc">+</span></span>
+<span id="cb69-14"><a href="" aria-label="14"></a>  <span class="co"># 确保 X 轴范围合理</span></span>
+<span id="cb69-15"><a href="" aria-label="15"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span>
+<span id="cb69-16"><a href="" aria-label="16"></a></span>
+<span id="cb69-17"><a href="" aria-label="17"></a>p_person_1pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-23-1.png" width="960"></p>
+<div id="fig-forest-1pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-forest-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-forest-1pl-1.png" id="fig-forest-1pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-forest-1pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6
+</figcaption>
 </figure>
 </div>
 </div>
@@ -6998,28 +7019,33 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="" aria-label="1"></a><span class="co"># 绘制 2pl 森林图（排序后）</span></span>
-<span id="cb71-2"><a href="" aria-label="2"></a>p_person_2pl <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_df_2pl, <span class="fu">aes</span>(<span class="at">x =</span> Estimate, <span class="at">y =</span> Person_Number)) <span class="sc">+</span></span>
-<span id="cb71-3"><a href="" aria-label="3"></a>  <span class="co"># 绘制 95% CI 区间</span></span>
-<span id="cb71-4"><a href="" aria-label="4"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper), <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray50"</span>, <span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb71-5"><a href="" aria-label="5"></a>  <span class="co"># 绘制后验均值点</span></span>
-<span id="cb71-6"><a href="" aria-label="6"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb71-7"><a href="" aria-label="7"></a>  <span class="co"># 标题和坐标轴标签</span></span>
-<span id="cb71-8"><a href="" aria-label="8"></a>  <span class="fu">labs</span>(</span>
-<span id="cb71-9"><a href="" aria-label="9"></a>    <span class="at">x =</span> <span class="st">"Estimate"</span>,</span>
-<span id="cb71-10"><a href="" aria-label="10"></a>    <span class="at">y =</span> <span class="st">"Person Number (Sorted)"</span>,</span>
-<span id="cb71-11"><a href="" aria-label="11"></a>    <span class="at">title =</span> <span class="st">"Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_2pl."</span></span>
-<span id="cb71-12"><a href="" aria-label="12"></a>  ) <span class="sc">+</span></span>
-<span id="cb71-13"><a href="" aria-label="13"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>() <span class="sc">+</span></span>
-<span id="cb71-14"><a href="" aria-label="14"></a>  <span class="co"># 确保 X 轴范围合理</span></span>
-<span id="cb71-15"><a href="" aria-label="15"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span>
-<span id="cb71-16"><a href="" aria-label="16"></a></span>
-<span id="cb71-17"><a href="" aria-label="17"></a>p_person_2pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="" aria-label="1"></a><span class="co"># 绘制 2pl 森林图（排序后）</span></span>
+<span id="cb70-2"><a href="" aria-label="2"></a>p_person_2pl <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_df_2pl, <span class="fu">aes</span>(<span class="at">x =</span> Estimate, <span class="at">y =</span> Person_Number)) <span class="sc">+</span></span>
+<span id="cb70-3"><a href="" aria-label="3"></a>  <span class="co"># 绘制 95% CI 区间</span></span>
+<span id="cb70-4"><a href="" aria-label="4"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper), <span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray50"</span>, <span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb70-5"><a href="" aria-label="5"></a>  <span class="co"># 绘制后验均值点</span></span>
+<span id="cb70-6"><a href="" aria-label="6"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb70-7"><a href="" aria-label="7"></a>  <span class="co"># 标题和坐标轴标签</span></span>
+<span id="cb70-8"><a href="" aria-label="8"></a>  <span class="fu">labs</span>(</span>
+<span id="cb70-9"><a href="" aria-label="9"></a>    <span class="at">x =</span> <span class="st">"Estimate"</span>,</span>
+<span id="cb70-10"><a href="" aria-label="10"></a>    <span class="at">y =</span> <span class="st">"Person Number (Sorted)"</span>,</span>
+<span id="cb70-11"><a href="" aria-label="11"></a>    <span class="at">title =</span> <span class="st">"Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_2pl."</span></span>
+<span id="cb70-12"><a href="" aria-label="12"></a>  ) <span class="sc">+</span></span>
+<span id="cb70-13"><a href="" aria-label="13"></a>  papaja<span class="sc">::</span><span class="fu">theme_apa</span>() <span class="sc">+</span></span>
+<span id="cb70-14"><a href="" aria-label="14"></a>  <span class="co"># 确保 X 轴范围合理</span></span>
+<span id="cb70-15"><a href="" aria-label="15"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span>
+<span id="cb70-16"><a href="" aria-label="16"></a></span>
+<span id="cb70-17"><a href="" aria-label="17"></a>p_person_2pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-24-1.png" width="960"></p>
+<div id="fig-forest-2pl" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-forest-2pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-forest-2pl-1.png" id="fig-forest-2pl" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-forest-2pl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7
+</figcaption>
 </figure>
 </div>
 </div>
@@ -7033,27 +7059,27 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="" aria-label="1"></a><span class="co"># 1PL: 提取项目易度（随机效应）</span></span>
-<span id="cb72-2"><a href="" aria-label="2"></a>ranef_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(irt_fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>item</span>
-<span id="cb72-3"><a href="" aria-label="3"></a></span>
-<span id="cb72-4"><a href="" aria-label="4"></a><span class="co"># 转换为数据框</span></span>
-<span id="cb72-5"><a href="" aria-label="5"></a>df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_1pl)</span>
-<span id="cb72-6"><a href="" aria-label="6"></a></span>
-<span id="cb72-7"><a href="" aria-label="7"></a><span class="co"># 根据实际列名重命名</span></span>
-<span id="cb72-8"><a href="" aria-label="8"></a>item_1pl <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb72-9"><a href="" aria-label="9"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb72-10"><a href="" aria-label="10"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
-<span id="cb72-11"><a href="" aria-label="11"></a>    <span class="at">Easiness_Mean =</span> Estimate.Intercept,</span>
-<span id="cb72-12"><a href="" aria-label="12"></a>    <span class="at">Easiness_Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
-<span id="cb72-13"><a href="" aria-label="13"></a>    <span class="at">Easiness_Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
-<span id="cb72-14"><a href="" aria-label="14"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb72-15"><a href="" aria-label="15"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb72-16"><a href="" aria-label="16"></a>    <span class="at">Model =</span> <span class="st">"1PL GRM"</span>,</span>
-<span id="cb72-17"><a href="" aria-label="17"></a>    <span class="at">Discrimination_Mean =</span> <span class="dv">1</span></span>
-<span id="cb72-18"><a href="" aria-label="18"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb72-19"><a href="" aria-label="19"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean)</span>
-<span id="cb72-20"><a href="" aria-label="20"></a></span>
-<span id="cb72-21"><a href="" aria-label="21"></a>item_1pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="" aria-label="1"></a><span class="co"># 1PL: 提取项目易度（随机效应）</span></span>
+<span id="cb71-2"><a href="" aria-label="2"></a>ranef_1pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(irt_fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>item</span>
+<span id="cb71-3"><a href="" aria-label="3"></a></span>
+<span id="cb71-4"><a href="" aria-label="4"></a><span class="co"># 转换为数据框</span></span>
+<span id="cb71-5"><a href="" aria-label="5"></a>df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_1pl)</span>
+<span id="cb71-6"><a href="" aria-label="6"></a></span>
+<span id="cb71-7"><a href="" aria-label="7"></a><span class="co"># 根据实际列名重命名</span></span>
+<span id="cb71-8"><a href="" aria-label="8"></a>item_1pl <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb71-9"><a href="" aria-label="9"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb71-10"><a href="" aria-label="10"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
+<span id="cb71-11"><a href="" aria-label="11"></a>    <span class="at">Easiness_Mean =</span> Estimate.Intercept,</span>
+<span id="cb71-12"><a href="" aria-label="12"></a>    <span class="at">Easiness_Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
+<span id="cb71-13"><a href="" aria-label="13"></a>    <span class="at">Easiness_Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
+<span id="cb71-14"><a href="" aria-label="14"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb71-15"><a href="" aria-label="15"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb71-16"><a href="" aria-label="16"></a>    <span class="at">Model =</span> <span class="st">"1PL GRM"</span>,</span>
+<span id="cb71-17"><a href="" aria-label="17"></a>    <span class="at">Discrimination_Mean =</span> <span class="dv">1</span></span>
+<span id="cb71-18"><a href="" aria-label="18"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb71-19"><a href="" aria-label="19"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean)</span>
+<span id="cb71-20"><a href="" aria-label="20"></a></span>
+<span id="cb71-21"><a href="" aria-label="21"></a>item_1pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>     Model item Easiness_Mean Easiness_Lower Easiness_Upper Discrimination_Mean
@@ -7078,33 +7104,33 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="" aria-label="1"></a><span class="co"># 2PL: 提取项目易度和区分度</span></span>
-<span id="cb74-2"><a href="" aria-label="2"></a>ranef_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(fit_2pl, <span class="at">summary =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb74-3"><a href="" aria-label="3"></a></span>
-<span id="cb74-4"><a href="" aria-label="4"></a><span class="co"># 易度（主公式）</span></span>
-<span id="cb74-5"><a href="" aria-label="5"></a>easiness_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_2pl<span class="sc">$</span>item) <span class="sc">%&gt;%</span></span>
-<span id="cb74-6"><a href="" aria-label="6"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb74-7"><a href="" aria-label="7"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
-<span id="cb74-8"><a href="" aria-label="8"></a>    <span class="at">Easiness_Mean =</span> Estimate.Intercept,</span>
-<span id="cb74-9"><a href="" aria-label="9"></a>    <span class="at">Easiness_Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
-<span id="cb74-10"><a href="" aria-label="10"></a>    <span class="at">Easiness_Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
-<span id="cb74-11"><a href="" aria-label="11"></a>  )</span>
-<span id="cb74-12"><a href="" aria-label="12"></a></span>
-<span id="cb74-13"><a href="" aria-label="13"></a><span class="co"># 区分度（disc 公式）</span></span>
-<span id="cb74-14"><a href="" aria-label="14"></a>disc_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_2pl<span class="sc">$</span>item) <span class="sc">%&gt;%</span></span>
-<span id="cb74-15"><a href="" aria-label="15"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb74-16"><a href="" aria-label="16"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
-<span id="cb74-17"><a href="" aria-label="17"></a>    <span class="at">Discrimination_Mean =</span> Estimate.disc_Intercept,</span>
-<span id="cb74-18"><a href="" aria-label="18"></a>    <span class="at">Discrimination_Lower =</span> Q2.<span class="fl">5.</span>disc_Intercept,</span>
-<span id="cb74-19"><a href="" aria-label="19"></a>    <span class="at">Discrimination_Upper =</span> Q97.<span class="fl">5.</span>disc_Intercept</span>
-<span id="cb74-20"><a href="" aria-label="20"></a>  )</span>
-<span id="cb74-21"><a href="" aria-label="21"></a></span>
-<span id="cb74-22"><a href="" aria-label="22"></a><span class="co"># 合并</span></span>
-<span id="cb74-23"><a href="" aria-label="23"></a>item_2pl <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(easiness_df, disc_df, <span class="at">by =</span> <span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb74-24"><a href="" aria-label="24"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"2PL GRM"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb74-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean,Discrimination_Lower, Discrimination_Upper)</span>
-<span id="cb74-26"><a href="" aria-label="26"></a></span>
-<span id="cb74-27"><a href="" aria-label="27"></a>item_2pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="" aria-label="1"></a><span class="co"># 2PL: 提取项目易度和区分度</span></span>
+<span id="cb73-2"><a href="" aria-label="2"></a>ranef_2pl <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">ranef</span>(fit_2pl, <span class="at">summary =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb73-3"><a href="" aria-label="3"></a></span>
+<span id="cb73-4"><a href="" aria-label="4"></a><span class="co"># 易度（主公式）</span></span>
+<span id="cb73-5"><a href="" aria-label="5"></a>easiness_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_2pl<span class="sc">$</span>item) <span class="sc">%&gt;%</span></span>
+<span id="cb73-6"><a href="" aria-label="6"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb73-7"><a href="" aria-label="7"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
+<span id="cb73-8"><a href="" aria-label="8"></a>    <span class="at">Easiness_Mean =</span> Estimate.Intercept,</span>
+<span id="cb73-9"><a href="" aria-label="9"></a>    <span class="at">Easiness_Lower =</span> Q2.<span class="fl">5.</span>Intercept,</span>
+<span id="cb73-10"><a href="" aria-label="10"></a>    <span class="at">Easiness_Upper =</span> Q97.<span class="fl">5.</span>Intercept</span>
+<span id="cb73-11"><a href="" aria-label="11"></a>  )</span>
+<span id="cb73-12"><a href="" aria-label="12"></a></span>
+<span id="cb73-13"><a href="" aria-label="13"></a><span class="co"># 区分度（disc 公式）</span></span>
+<span id="cb73-14"><a href="" aria-label="14"></a>disc_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(ranef_2pl<span class="sc">$</span>item) <span class="sc">%&gt;%</span></span>
+<span id="cb73-15"><a href="" aria-label="15"></a>  tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb73-16"><a href="" aria-label="16"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(</span>
+<span id="cb73-17"><a href="" aria-label="17"></a>    <span class="at">Discrimination_Mean =</span> Estimate.disc_Intercept,</span>
+<span id="cb73-18"><a href="" aria-label="18"></a>    <span class="at">Discrimination_Lower =</span> Q2.<span class="fl">5.</span>disc_Intercept,</span>
+<span id="cb73-19"><a href="" aria-label="19"></a>    <span class="at">Discrimination_Upper =</span> Q97.<span class="fl">5.</span>disc_Intercept</span>
+<span id="cb73-20"><a href="" aria-label="20"></a>  )</span>
+<span id="cb73-21"><a href="" aria-label="21"></a></span>
+<span id="cb73-22"><a href="" aria-label="22"></a><span class="co"># 合并</span></span>
+<span id="cb73-23"><a href="" aria-label="23"></a>item_2pl <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(easiness_df, disc_df, <span class="at">by =</span> <span class="st">"item"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb73-24"><a href="" aria-label="24"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"2PL GRM"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb73-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean,Discrimination_Lower, Discrimination_Upper)</span>
+<span id="cb73-26"><a href="" aria-label="26"></a></span>
+<span id="cb73-27"><a href="" aria-label="27"></a>item_2pl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>     Model item Easiness_Mean Easiness_Lower Easiness_Upper Discrimination_Mean
@@ -7140,12 +7166,12 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="" aria-label="1"></a>item_comp <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(item_1pl, item_2pl) <span class="sc">%&gt;%</span></span>
-<span id="cb76-2"><a href="" aria-label="2"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(item, Model)</span>
-<span id="cb76-3"><a href="" aria-label="3"></a></span>
-<span id="cb76-4"><a href="" aria-label="4"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(item_comp, <span class="dv">12</span>),</span>
-<span id="cb76-5"><a href="" aria-label="5"></a>      <span class="at">caption =</span> <span class="st">"Table 3: Item Parameter Comparison (Easiness: Negative=Hard, Positive=Easy; Discrimination: &gt;0.5=Effective)"</span>,</span>
-<span id="cb76-6"><a href="" aria-label="6"></a>      <span class="at">align =</span> <span class="st">"c"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="" aria-label="1"></a>item_comp <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(item_1pl, item_2pl) <span class="sc">%&gt;%</span></span>
+<span id="cb75-2"><a href="" aria-label="2"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(item, Model)</span>
+<span id="cb75-3"><a href="" aria-label="3"></a></span>
+<span id="cb75-4"><a href="" aria-label="4"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(item_comp, <span class="dv">12</span>),</span>
+<span id="cb75-5"><a href="" aria-label="5"></a>      <span class="at">caption =</span> <span class="st">"Table 3: Item Parameter Comparison (Easiness: Negative=Hard, Positive=Easy; Discrimination: &gt;0.5=Effective)"</span>,</span>
+<span id="cb75-6"><a href="" aria-label="6"></a>      <span class="at">align =</span> <span class="st">"c"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top">
@@ -7306,50 +7332,55 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="" aria-label="1"></a><span class="co"># 1. 项目区分度对比（仅2PL有区分度，1PL固定为1）</span></span>
-<span id="cb77-2"><a href="" aria-label="2"></a>disc_data <span class="ot">&lt;-</span> item_2pl <span class="sc">%&gt;%</span></span>
-<span id="cb77-3"><a href="" aria-label="3"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Discrimination_1PL =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span>  <span class="co"># Add 1PL reference line</span></span>
-<span id="cb77-4"><a href="" aria-label="4"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(<span class="fu">desc</span>(Discrimination_Mean)) <span class="sc">%&gt;%</span></span>
-<span id="cb77-5"><a href="" aria-label="5"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">item =</span> <span class="fu">factor</span>(item, <span class="at">levels =</span> item))  <span class="co"># Sort by discrimination</span></span>
-<span id="cb77-6"><a href="" aria-label="6"></a></span>
-<span id="cb77-7"><a href="" aria-label="7"></a>p_disc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(disc_data, <span class="fu">aes</span>(<span class="at">x =</span> item)) <span class="sc">+</span></span>
-<span id="cb77-8"><a href="" aria-label="8"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Discrimination_Mean, <span class="at">color =</span> <span class="st">"2PL GRM"</span>), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb77-9"><a href="" aria-label="9"></a>  <span class="fu">geom_hline</span>(<span class="fu">aes</span>(<span class="at">yintercept =</span> Discrimination_1PL, <span class="at">color =</span> <span class="st">"1PL GRM"</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb77-10"><a href="" aria-label="10"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> Discrimination_Lower, <span class="at">ymax =</span> Discrimination_Upper), <span class="at">width =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
-<span id="cb77-11"><a href="" aria-label="11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Item ID"</span>, <span class="at">y =</span> <span class="st">"Item Discrimination"</span>, <span class="at">color =</span> <span class="st">"Model"</span>,</span>
-<span id="cb77-12"><a href="" aria-label="12"></a>       <span class="at">title =</span> <span class="st">"Item Discrimination Comparison (1PL vs. 2PL GRM)"</span>) <span class="sc">+</span></span>
-<span id="cb77-13"><a href="" aria-label="13"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"1PL GRM"</span> <span class="ot">=</span> <span class="st">"gray"</span>, <span class="st">"2PL GRM"</span> <span class="ot">=</span> <span class="st">"black"</span>)) <span class="sc">+</span></span>
-<span id="cb77-14"><a href="" aria-label="14"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>),</span>
-<span id="cb77-15"><a href="" aria-label="15"></a>        <span class="at">legend.position =</span> <span class="st">"bottom"</span>) <span class="sc">+</span></span>
-<span id="cb77-16"><a href="" aria-label="16"></a>  <span class="fu">coord_flip</span>()  <span class="co"># Horizontal layout for readability</span></span>
-<span id="cb77-17"><a href="" aria-label="17"></a></span>
-<span id="cb77-18"><a href="" aria-label="18"></a><span class="co"># 2. 项目易度对比（两种模型同一项目易度差异）</span></span>
-<span id="cb77-19"><a href="" aria-label="19"></a>easiness_data <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(</span>
-<span id="cb77-20"><a href="" aria-label="20"></a>  item_1pl <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(item, <span class="at">Easiness_1PL =</span> Easiness_Mean),</span>
-<span id="cb77-21"><a href="" aria-label="21"></a>  item_2pl <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(item, <span class="at">Easiness_2PL =</span> Easiness_Mean),</span>
-<span id="cb77-22"><a href="" aria-label="22"></a>  <span class="at">by =</span> <span class="st">"item"</span></span>
-<span id="cb77-23"><a href="" aria-label="23"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb77-24"><a href="" aria-label="24"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Easiness_Difference =</span> Easiness_2PL <span class="sc">-</span> Easiness_1PL) <span class="sc">%&gt;%</span></span>
-<span id="cb77-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(<span class="fu">desc</span>(Easiness_Difference)) <span class="sc">%&gt;%</span></span>
-<span id="cb77-26"><a href="" aria-label="26"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">item =</span> <span class="fu">factor</span>(item, <span class="at">levels =</span> item))</span>
-<span id="cb77-27"><a href="" aria-label="27"></a></span>
-<span id="cb77-28"><a href="" aria-label="28"></a>p_easiness <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(easiness_data, <span class="fu">aes</span>(<span class="at">x =</span> item)) <span class="sc">+</span></span>
-<span id="cb77-29"><a href="" aria-label="29"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Easiness_1PL, <span class="at">color =</span> <span class="st">"1PL GRM"</span>), <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb77-30"><a href="" aria-label="30"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Easiness_2PL, <span class="at">color =</span> <span class="st">"2PL GRM"</span>), <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb77-31"><a href="" aria-label="31"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Item ID"</span>, <span class="at">y =</span> <span class="st">"Item Easiness"</span>, <span class="at">color =</span> <span class="st">"Model"</span>,</span>
-<span id="cb77-32"><a href="" aria-label="32"></a>       <span class="at">title =</span> <span class="st">"Item Easiness Comparison (1PL vs. 2PL GRM)"</span>) <span class="sc">+</span></span>
-<span id="cb77-33"><a href="" aria-label="33"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"1PL GRM"</span> <span class="ot">=</span> <span class="st">"gray"</span>, <span class="st">"2PL GRM"</span> <span class="ot">=</span> <span class="st">"black"</span>)) <span class="sc">+</span></span>
-<span id="cb77-34"><a href="" aria-label="34"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>),</span>
-<span id="cb77-35"><a href="" aria-label="35"></a>        <span class="at">legend.position =</span> <span class="st">"bottom"</span>) <span class="sc">+</span></span>
-<span id="cb77-36"><a href="" aria-label="36"></a>  <span class="fu">coord_flip</span>()</span>
-<span id="cb77-37"><a href="" aria-label="37"></a></span>
-<span id="cb77-38"><a href="" aria-label="38"></a></span>
-<span id="cb77-39"><a href="" aria-label="39"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p_disc, p_easiness, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="" aria-label="1"></a><span class="co"># 1. 项目区分度对比（仅2PL有区分度，1PL固定为1）</span></span>
+<span id="cb76-2"><a href="" aria-label="2"></a>disc_data <span class="ot">&lt;-</span> item_2pl <span class="sc">%&gt;%</span></span>
+<span id="cb76-3"><a href="" aria-label="3"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Discrimination_1PL =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span>  <span class="co"># Add 1PL reference line</span></span>
+<span id="cb76-4"><a href="" aria-label="4"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(<span class="fu">desc</span>(Discrimination_Mean)) <span class="sc">%&gt;%</span></span>
+<span id="cb76-5"><a href="" aria-label="5"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">item =</span> <span class="fu">factor</span>(item, <span class="at">levels =</span> item))  <span class="co"># Sort by discrimination</span></span>
+<span id="cb76-6"><a href="" aria-label="6"></a></span>
+<span id="cb76-7"><a href="" aria-label="7"></a>p_disc <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(disc_data, <span class="fu">aes</span>(<span class="at">x =</span> item)) <span class="sc">+</span></span>
+<span id="cb76-8"><a href="" aria-label="8"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Discrimination_Mean, <span class="at">color =</span> <span class="st">"2PL GRM"</span>), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb76-9"><a href="" aria-label="9"></a>  <span class="fu">geom_hline</span>(<span class="fu">aes</span>(<span class="at">yintercept =</span> Discrimination_1PL, <span class="at">color =</span> <span class="st">"1PL GRM"</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb76-10"><a href="" aria-label="10"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> Discrimination_Lower, <span class="at">ymax =</span> Discrimination_Upper), <span class="at">width =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
+<span id="cb76-11"><a href="" aria-label="11"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Item ID"</span>, <span class="at">y =</span> <span class="st">"Item Discrimination"</span>, <span class="at">color =</span> <span class="st">"Model"</span>,</span>
+<span id="cb76-12"><a href="" aria-label="12"></a>       <span class="at">title =</span> <span class="st">"Item Discrimination Comparison (1PL vs. 2PL GRM)"</span>) <span class="sc">+</span></span>
+<span id="cb76-13"><a href="" aria-label="13"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"1PL GRM"</span> <span class="ot">=</span> <span class="st">"gray"</span>, <span class="st">"2PL GRM"</span> <span class="ot">=</span> <span class="st">"black"</span>)) <span class="sc">+</span></span>
+<span id="cb76-14"><a href="" aria-label="14"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb76-15"><a href="" aria-label="15"></a>        <span class="at">legend.position =</span> <span class="st">"bottom"</span>) <span class="sc">+</span></span>
+<span id="cb76-16"><a href="" aria-label="16"></a>  <span class="fu">coord_flip</span>()  <span class="co"># Horizontal layout for readability</span></span>
+<span id="cb76-17"><a href="" aria-label="17"></a></span>
+<span id="cb76-18"><a href="" aria-label="18"></a><span class="co"># 2. 项目易度对比（两种模型同一项目易度差异）</span></span>
+<span id="cb76-19"><a href="" aria-label="19"></a>easiness_data <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(</span>
+<span id="cb76-20"><a href="" aria-label="20"></a>  item_1pl <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(item, <span class="at">Easiness_1PL =</span> Easiness_Mean),</span>
+<span id="cb76-21"><a href="" aria-label="21"></a>  item_2pl <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(item, <span class="at">Easiness_2PL =</span> Easiness_Mean),</span>
+<span id="cb76-22"><a href="" aria-label="22"></a>  <span class="at">by =</span> <span class="st">"item"</span></span>
+<span id="cb76-23"><a href="" aria-label="23"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb76-24"><a href="" aria-label="24"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Easiness_Difference =</span> Easiness_2PL <span class="sc">-</span> Easiness_1PL) <span class="sc">%&gt;%</span></span>
+<span id="cb76-25"><a href="" aria-label="25"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(<span class="fu">desc</span>(Easiness_Difference)) <span class="sc">%&gt;%</span></span>
+<span id="cb76-26"><a href="" aria-label="26"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">item =</span> <span class="fu">factor</span>(item, <span class="at">levels =</span> item))</span>
+<span id="cb76-27"><a href="" aria-label="27"></a></span>
+<span id="cb76-28"><a href="" aria-label="28"></a>p_easiness <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(easiness_data, <span class="fu">aes</span>(<span class="at">x =</span> item)) <span class="sc">+</span></span>
+<span id="cb76-29"><a href="" aria-label="29"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Easiness_1PL, <span class="at">color =</span> <span class="st">"1PL GRM"</span>), <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb76-30"><a href="" aria-label="30"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> Easiness_2PL, <span class="at">color =</span> <span class="st">"2PL GRM"</span>), <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb76-31"><a href="" aria-label="31"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Item ID"</span>, <span class="at">y =</span> <span class="st">"Item Easiness"</span>, <span class="at">color =</span> <span class="st">"Model"</span>,</span>
+<span id="cb76-32"><a href="" aria-label="32"></a>       <span class="at">title =</span> <span class="st">"Item Easiness Comparison (1PL vs. 2PL GRM)"</span>) <span class="sc">+</span></span>
+<span id="cb76-33"><a href="" aria-label="33"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"1PL GRM"</span> <span class="ot">=</span> <span class="st">"gray"</span>, <span class="st">"2PL GRM"</span> <span class="ot">=</span> <span class="st">"black"</span>)) <span class="sc">+</span></span>
+<span id="cb76-34"><a href="" aria-label="34"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>),</span>
+<span id="cb76-35"><a href="" aria-label="35"></a>        <span class="at">legend.position =</span> <span class="st">"bottom"</span>) <span class="sc">+</span></span>
+<span id="cb76-36"><a href="" aria-label="36"></a>  <span class="fu">coord_flip</span>()</span>
+<span id="cb76-37"><a href="" aria-label="37"></a></span>
+<span id="cb76-38"><a href="" aria-label="38"></a></span>
+<span id="cb76-39"><a href="" aria-label="39"></a>gridExtra<span class="sc">::</span><span class="fu">grid.arrange</span>(p_disc, p_easiness, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-28-1.png" width="960"></p>
+<div id="fig-item-compare" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-item-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-item-compare-1.png" id="fig-item-compare" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-item-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8
+</figcaption>
 </figure>
 </div>
 </div>
@@ -7360,47 +7391,47 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="" aria-label="1"></a>extract_subj_trait <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, model_name) {</span>
-<span id="cb78-2"><a href="" aria-label="2"></a>  subj_trait <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
-<span id="cb78-3"><a href="" aria-label="3"></a>    brms<span class="sc">::</span><span class="fu">ranef</span>(fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject,</span>
-<span id="cb78-4"><a href="" aria-label="4"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
-<span id="cb78-5"><a href="" aria-label="5"></a>      <span class="fu">message</span>(<span class="st">"Subject random effects not available for "</span>, model_name)</span>
-<span id="cb78-6"><a href="" aria-label="6"></a>      <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb78-7"><a href="" aria-label="7"></a>    }</span>
-<span id="cb78-8"><a href="" aria-label="8"></a>  )</span>
-<span id="cb78-9"><a href="" aria-label="9"></a></span>
-<span id="cb78-10"><a href="" aria-label="10"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(subj_trait)) {</span>
-<span id="cb78-11"><a href="" aria-label="11"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb78-12"><a href="" aria-label="12"></a>  }</span>
-<span id="cb78-13"><a href="" aria-label="13"></a></span>
-<span id="cb78-14"><a href="" aria-label="14"></a>  <span class="co"># 转换为数据框</span></span>
-<span id="cb78-15"><a href="" aria-label="15"></a>  df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_trait)</span>
-<span id="cb78-16"><a href="" aria-label="16"></a></span>
-<span id="cb78-17"><a href="" aria-label="17"></a>  <span class="co"># 自动识别列名</span></span>
-<span id="cb78-18"><a href="" aria-label="18"></a>  est_col <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"^Estimate"</span>, <span class="fu">colnames</span>(df), <span class="at">value =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
-<span id="cb78-19"><a href="" aria-label="19"></a></span>
-<span id="cb78-20"><a href="" aria-label="20"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(est_col)) {</span>
-<span id="cb78-21"><a href="" aria-label="21"></a>    <span class="fu">message</span>(<span class="st">"No Estimate column found for "</span>, model_name)</span>
-<span id="cb78-22"><a href="" aria-label="22"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
-<span id="cb78-23"><a href="" aria-label="23"></a>  }</span>
-<span id="cb78-24"><a href="" aria-label="24"></a></span>
-<span id="cb78-25"><a href="" aria-label="25"></a>  df <span class="sc">%&gt;%</span></span>
-<span id="cb78-26"><a href="" aria-label="26"></a>    tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb78-27"><a href="" aria-label="27"></a>    dplyr<span class="sc">::</span><span class="fu">rename</span>(<span class="sc">!!</span>rlang<span class="sc">::</span><span class="fu">sym</span>(<span class="fu">paste0</span>(<span class="st">"Trait_"</span>, <span class="fu">gsub</span>(<span class="st">" "</span>, <span class="st">"_"</span>, model_name))) <span class="sc">:</span><span class="er">=</span> <span class="sc">!!</span>est_col) <span class="sc">%&gt;%</span></span>
-<span id="cb78-28"><a href="" aria-label="28"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(subject, tidyselect<span class="sc">::</span><span class="fu">everything</span>())</span>
-<span id="cb78-29"><a href="" aria-label="29"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="" aria-label="1"></a>extract_subj_trait <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, model_name) {</span>
+<span id="cb77-2"><a href="" aria-label="2"></a>  subj_trait <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb77-3"><a href="" aria-label="3"></a>    brms<span class="sc">::</span><span class="fu">ranef</span>(fit, <span class="at">summary =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>subject,</span>
+<span id="cb77-4"><a href="" aria-label="4"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
+<span id="cb77-5"><a href="" aria-label="5"></a>      <span class="fu">message</span>(<span class="st">"Subject random effects not available for "</span>, model_name)</span>
+<span id="cb77-6"><a href="" aria-label="6"></a>      <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb77-7"><a href="" aria-label="7"></a>    }</span>
+<span id="cb77-8"><a href="" aria-label="8"></a>  )</span>
+<span id="cb77-9"><a href="" aria-label="9"></a></span>
+<span id="cb77-10"><a href="" aria-label="10"></a>  <span class="cf">if</span> (<span class="fu">is.null</span>(subj_trait)) {</span>
+<span id="cb77-11"><a href="" aria-label="11"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb77-12"><a href="" aria-label="12"></a>  }</span>
+<span id="cb77-13"><a href="" aria-label="13"></a></span>
+<span id="cb77-14"><a href="" aria-label="14"></a>  <span class="co"># 转换为数据框</span></span>
+<span id="cb77-15"><a href="" aria-label="15"></a>  df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(subj_trait)</span>
+<span id="cb77-16"><a href="" aria-label="16"></a></span>
+<span id="cb77-17"><a href="" aria-label="17"></a>  <span class="co"># 自动识别列名</span></span>
+<span id="cb77-18"><a href="" aria-label="18"></a>  est_col <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"^Estimate"</span>, <span class="fu">colnames</span>(df), <span class="at">value =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span>]</span>
+<span id="cb77-19"><a href="" aria-label="19"></a></span>
+<span id="cb77-20"><a href="" aria-label="20"></a>  <span class="cf">if</span> (<span class="fu">is.na</span>(est_col)) {</span>
+<span id="cb77-21"><a href="" aria-label="21"></a>    <span class="fu">message</span>(<span class="st">"No Estimate column found for "</span>, model_name)</span>
+<span id="cb77-22"><a href="" aria-label="22"></a>    <span class="fu">return</span>(<span class="cn">NULL</span>)</span>
+<span id="cb77-23"><a href="" aria-label="23"></a>  }</span>
+<span id="cb77-24"><a href="" aria-label="24"></a></span>
+<span id="cb77-25"><a href="" aria-label="25"></a>  df <span class="sc">%&gt;%</span></span>
+<span id="cb77-26"><a href="" aria-label="26"></a>    tibble<span class="sc">::</span><span class="fu">rownames_to_column</span>(<span class="st">"subject"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb77-27"><a href="" aria-label="27"></a>    dplyr<span class="sc">::</span><span class="fu">rename</span>(<span class="sc">!!</span>rlang<span class="sc">::</span><span class="fu">sym</span>(<span class="fu">paste0</span>(<span class="st">"Trait_"</span>, <span class="fu">gsub</span>(<span class="st">" "</span>, <span class="st">"_"</span>, model_name))) <span class="sc">:</span><span class="er">=</span> <span class="sc">!!</span>est_col) <span class="sc">%&gt;%</span></span>
+<span id="cb77-28"><a href="" aria-label="28"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(subject, tidyselect<span class="sc">::</span><span class="fu">everything</span>())</span>
+<span id="cb77-29"><a href="" aria-label="29"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="" aria-label="1"></a><span class="co">#被试特质（self-control) 提取</span></span>
-<span id="cb79-2"><a href="" aria-label="2"></a>subj_1pl <span class="ot">&lt;-</span> <span class="fu">extract_subj_trait</span>(irt_fit, <span class="st">"1PL GRM"</span>)</span>
-<span id="cb79-3"><a href="" aria-label="3"></a>subj_2pl <span class="ot">&lt;-</span> <span class="fu">extract_subj_trait</span>(fit_2pl, <span class="st">"2PL GRM"</span>)</span>
-<span id="cb79-4"><a href="" aria-label="4"></a></span>
-<span id="cb79-5"><a href="" aria-label="5"></a><span class="co"># 合并</span></span>
-<span id="cb79-6"><a href="" aria-label="6"></a>subj_comp <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(subj_1pl, subj_2pl, <span class="at">by =</span> <span class="st">"subject"</span>) <span class="sc">%&gt;%</span> tidyr<span class="sc">::</span><span class="fu">drop_na</span>()</span>
-<span id="cb79-7"><a href="" aria-label="7"></a>subj_comp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="" aria-label="1"></a><span class="co">#被试特质（self-control) 提取</span></span>
+<span id="cb78-2"><a href="" aria-label="2"></a>subj_1pl <span class="ot">&lt;-</span> <span class="fu">extract_subj_trait</span>(irt_fit, <span class="st">"1PL GRM"</span>)</span>
+<span id="cb78-3"><a href="" aria-label="3"></a>subj_2pl <span class="ot">&lt;-</span> <span class="fu">extract_subj_trait</span>(fit_2pl, <span class="st">"2PL GRM"</span>)</span>
+<span id="cb78-4"><a href="" aria-label="4"></a></span>
+<span id="cb78-5"><a href="" aria-label="5"></a><span class="co"># 合并</span></span>
+<span id="cb78-6"><a href="" aria-label="6"></a>subj_comp <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">full_join</span>(subj_1pl, subj_2pl, <span class="at">by =</span> <span class="st">"subject"</span>) <span class="sc">%&gt;%</span> tidyr<span class="sc">::</span><span class="fu">drop_na</span>()</span>
+<span id="cb78-7"><a href="" aria-label="7"></a>subj_comp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>    subject Trait_1PL_GRM Est.Error.Intercept.x Q2.5.Intercept.x
@@ -7714,18 +7745,18 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="" aria-label="1"></a><span class="co"># 相关性计算</span></span>
-<span id="cb81-2"><a href="" aria-label="2"></a>pearson_corr <span class="ot">&lt;-</span> <span class="fu">cor</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM)</span>
-<span id="cb81-3"><a href="" aria-label="3"></a>spearman_corr <span class="ot">&lt;-</span> <span class="fu">cor</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM, <span class="at">method =</span> <span class="st">"spearman"</span>)</span>
-<span id="cb81-4"><a href="" aria-label="4"></a></span>
-<span id="cb81-5"><a href="" aria-label="5"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Pearson r ="</span>, <span class="fu">round</span>(pearson_corr, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="" aria-label="1"></a><span class="co"># 相关性计算</span></span>
+<span id="cb80-2"><a href="" aria-label="2"></a>pearson_corr <span class="ot">&lt;-</span> <span class="fu">cor</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM)</span>
+<span id="cb80-3"><a href="" aria-label="3"></a>spearman_corr <span class="ot">&lt;-</span> <span class="fu">cor</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM, <span class="at">method =</span> <span class="st">"spearman"</span>)</span>
+<span id="cb80-4"><a href="" aria-label="4"></a></span>
+<span id="cb80-5"><a href="" aria-label="5"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Pearson r ="</span>, <span class="fu">round</span>(pearson_corr, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Pearson r = 0.996"</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="" aria-label="1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Spearman ρ ="</span>, <span class="fu">round</span>(spearman_corr, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="" aria-label="1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Spearman ρ ="</span>, <span class="fu">round</span>(spearman_corr, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Spearman ρ = 0.993"</code></pre>
@@ -7734,26 +7765,31 @@ Model comparisons:
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="" aria-label="1"></a><span class="co"># 特质估计一致性</span></span>
-<span id="cb85-2"><a href="" aria-label="2"></a>p_subj_corr <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_comp, <span class="fu">aes</span>(<span class="at">x =</span> Trait_1PL_GRM, <span class="at">y =</span> Trait_2PL_GRM)) <span class="sc">+</span></span>
-<span id="cb85-3"><a href="" aria-label="3"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb85-4"><a href="" aria-label="4"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb85-5"><a href="" aria-label="5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"1PL GRM: Subject Self-Control Level"</span>,</span>
-<span id="cb85-6"><a href="" aria-label="6"></a>       <span class="at">y =</span> <span class="st">"2PL GRM: Subject Self-Control Level"</span>,</span>
-<span id="cb85-7"><a href="" aria-label="7"></a>       <span class="at">title =</span> <span class="fu">sprintf</span>(<span class="st">"Subject Trait Estimate Consistency (r = %.3f, ρ = %.3f)"</span>,</span>
-<span id="cb85-8"><a href="" aria-label="8"></a>                       pearson_corr, spearman_corr)) <span class="sc">+</span></span>
-<span id="cb85-9"><a href="" aria-label="9"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>)) <span class="sc">+</span></span>
-<span id="cb85-10"><a href="" aria-label="10"></a>  <span class="fu">xlim</span>(<span class="fu">min</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">-</span> <span class="fl">0.5</span>,</span>
-<span id="cb85-11"><a href="" aria-label="11"></a>       <span class="fu">max</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb85-12"><a href="" aria-label="12"></a>  <span class="fu">ylim</span>(<span class="fu">min</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">-</span> <span class="fl">0.5</span>,</span>
-<span id="cb85-13"><a href="" aria-label="13"></a>       <span class="fu">max</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">+</span> <span class="fl">0.5</span>)</span>
-<span id="cb85-14"><a href="" aria-label="14"></a></span>
-<span id="cb85-15"><a href="" aria-label="15"></a>p_subj_corr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="" aria-label="1"></a><span class="co"># 特质估计一致性</span></span>
+<span id="cb84-2"><a href="" aria-label="2"></a>p_subj_corr <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(subj_comp, <span class="fu">aes</span>(<span class="at">x =</span> Trait_1PL_GRM, <span class="at">y =</span> Trait_2PL_GRM)) <span class="sc">+</span></span>
+<span id="cb84-3"><a href="" aria-label="3"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb84-4"><a href="" aria-label="4"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb84-5"><a href="" aria-label="5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"1PL GRM: Subject Self-Control Level"</span>,</span>
+<span id="cb84-6"><a href="" aria-label="6"></a>       <span class="at">y =</span> <span class="st">"2PL GRM: Subject Self-Control Level"</span>,</span>
+<span id="cb84-7"><a href="" aria-label="7"></a>       <span class="at">title =</span> <span class="fu">sprintf</span>(<span class="st">"Subject Trait Estimate Consistency (r = %.3f, ρ = %.3f)"</span>,</span>
+<span id="cb84-8"><a href="" aria-label="8"></a>                       pearson_corr, spearman_corr)) <span class="sc">+</span></span>
+<span id="cb84-9"><a href="" aria-label="9"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">12</span>)) <span class="sc">+</span></span>
+<span id="cb84-10"><a href="" aria-label="10"></a>  <span class="fu">xlim</span>(<span class="fu">min</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">-</span> <span class="fl">0.5</span>,</span>
+<span id="cb84-11"><a href="" aria-label="11"></a>       <span class="fu">max</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb84-12"><a href="" aria-label="12"></a>  <span class="fu">ylim</span>(<span class="fu">min</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">-</span> <span class="fl">0.5</span>,</span>
+<span id="cb84-13"><a href="" aria-label="13"></a>       <span class="fu">max</span>(subj_comp<span class="sc">$</span>Trait_1PL_GRM, subj_comp<span class="sc">$</span>Trait_2PL_GRM) <span class="sc">+</span> <span class="fl">0.5</span>)</span>
+<span id="cb84-14"><a href="" aria-label="14"></a></span>
+<span id="cb84-15"><a href="" aria-label="15"></a>p_subj_corr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="assets/figs/lec13/unnamed-chunk-32-1.png" width="960"></p>
+<div id="fig-trait-corr" class="quarto-float quarto-figure quarto-figure-center" width="960">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-trait-corr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="assets/figs/lec13/fig-trait-corr-1.png" id="fig-trait-corr" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-trait-corr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9
+</figcaption>
 </figure>
 </div>
 </div>
