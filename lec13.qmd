@@ -26,15 +26,8 @@ execute:
 
 在前面几节课，我们已经学习了从简单线性回归、多元线性回归再到Logistic回归的所有内容。
 
-上节节课介绍了 `brms` 这一R包，能够快速地建构出贝叶斯回归模型。这里我们再回顾一下上述几种贝叶斯回归建模如何使`brms`，助力大家在完成大作业时能够轻松省事不费心😋～
+上节课介绍了 `brms` 这一R包，能够快速地建构出贝叶斯回归模型。这里我们再回顾一下上述几种贝叶斯回归建模如何使`brms`，助力大家在完成大作业时能够轻松省事不费心😋～
 
-```r
-# 加载包
-library(brms)    # 贝叶斯回归建模
-library(tidyverse) # 数据处理与可视化
-library(bayestestR) # 贝叶斯结果解读
-library(ggplot2)  # 可视化
-```
 ---
 
 - 第九课：简单线性回归，自变量为二分变量
@@ -82,7 +75,7 @@ lm_data <- list(
 - brms公式`RT_sec ~ Label`
 
 ```r
-model_lm_simple <- brm(formula = RT_sec ~ Label,    # 公式：因变量~自变量
+model_lm_simple <- brms::brm(formula = RT_sec ~ Label,    # 公式：因变量~自变量
                 data = df).                         # 数据
 ```
 
@@ -93,7 +86,7 @@ model_lm_simple <- brm(formula = RT_sec ~ Label,    # 公式：因变量~自变�
 - brms公式: `RT_sec ~ Matching * Label`
 
 ```r
-model_lm_multi <- brm(formula = RT_sec ~ Matching + Label + Matching:Label,
+model_lm_multi <- brms::brm(formula = RT_sec ~ Matching + Label + Matching:Label,
                       # formula = RT_sec ~ Matching * Label, #另一个更简洁的写法
                       data = df2)
 ```
@@ -103,14 +96,14 @@ model_lm_multi <- brm(formula = RT_sec ~ Matching + Label + Matching:Label,
 - brms公式: `correct ~ percentCoherence`
 
 ```r
-model_logistic <- brm(formula = correct ~ percentCoherence,   # 自动处理为 C(percentCoherence)
+model_logistic <- brms::brm(formula = correct ~ percentCoherence,   # 自动处理为 C(percentCoherence)
                        data = df_clean,
                        family = bernoulli(link = "logit"))    # 伯努利分布+logit链接（logistic回归）
 ```
 
 ---
 
-## Intro
+## 从回归模型到测量模型
 
 在上节课，我们利用贝叶斯方法，通过Logistic Regression实现了对于**非连续性因变量**的GLM建模。
 
@@ -134,45 +127,33 @@ model_logistic <- brm(formula = correct ~ percentCoherence,   # 自动处理为 
 
 推广开来，所有内在的“特质”（如 “智力”“攻击性”“抑郁水平”），是否都通过某种方式与外在的形为建立联系？是否都可以通过线性模型来表示？是，也不是。
 
-看看通过通过贝叶斯回归框架来实现的一个。
+看看通过贝叶斯回归框架来实现的一个。
 
 ---
 
 ## Example
 
-以**简版自控力量表（Brief Self-Control Survey）为例**。该量表共包含了 13 道题目，每道题目采用 5 点李克特量表的方式记分（1 = 完全不符合，5 = 完全符合），总分的高低能够反应自我控制能力的水平。
+以**简版自控力量表（Brief Self-Control Survey）**为例。该量表共包含了 13 道题目，每道题目采用 5 点李克特量表的方式记分（1 = 完全不符合，5 = 完全符合），总分的高低能够反应自我控制能力的水平。
 
 ```{r}
-#| trusted: true
-#| collapsed: false
-#| jupyter: {}
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| scrolled: false
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| hide_input: false
+#| include: false
 # 安装和加载包
 options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))
 if (!requireNamespace('pacman', quietly = TRUE)) {
     install.packages('pacman')
 }
 
-pacman::p_load("tidyverse","ggplot2", "dplyr","gridExtra","papaja", "patchwork","bayesplot",
-               "rstan",'logspline', "easystats","brms","knitr")
+pacman::p_load("tidyverse", "gridExtra", "papaja", "bayesplot","brms", "knitr", "bruceR")
 options(warn = -1)  # 抑制警告
 set.seed(12345)
+
+# 图统一落到 assets/figs/lec13/（knitr 生效）；模型缓存统一到 tmpdata/
+knitr::opts_chunk$set(fig.path = "assets/figs/lec13/")
+dir.create("tmpdata", showWarnings = FALSE)
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: true
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
-df <- read.csv('data/brief_self_control_survey.csv')
+df <- bruceR::import('data/brief_self_control_survey.csv')
 
 # 查看数据基本结构（关键：确认被试ID、项目列、作答分数列）
 cat("数据维度：", dim(df), "\n")  # 输出数据行数（被试数×项目数）和列数
@@ -212,11 +193,11 @@ $$
 - $X_{n}$ 是第 $n$个观测的自变量（被试潜在能力）。
 - $\beta_{0}$ 是全局截距。
 - $\beta_{j(n)}$ 是第$j(n)$ 个题项的难度偏移参数。
-- $\kappa = (\kappa_{1}, \kappa_{2}, \kappa_{3}, \kappa_{4)}$ 是全局有序阈值。
+- $\kappa = (\kappa_{1}, \kappa_{2}, \kappa_{3}, \kappa_{4})$ 是全局有序阈值。
 
 ---
 
-举个🌰：
+举个例子：
 
 假设：
 
@@ -250,19 +231,19 @@ $\eta = \theta - \beta = 0.5 - (-0.2) = 0.7$
 
 ---
 
-相信聪明的你已经明白了各个参数的表达含义😉。接下来，我们假设它们服从的先验分布满足：
+你已经明白了各个参数的表达含义。接下来，我们假设它们服从的先验分布满足：
 
 - **$\beta_0$**:
 $$
 \beta_0 \sim N(0, 1^2)
 $$
 
-- **$X_{i}$ (**被试能力):
+- **$X_{i}$**（被试能力）：
 $$
 X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
 $$
 
-- **$\beta_{j}$**(题项难度):
+- **$\beta_{j}$**（题项难度）：
 $$
 \beta_j \sim N(0, \sigma_\beta^2), \quad \sigma_\beta \sim \text{Half-Normal}(0, 1)
 $$
@@ -277,14 +258,6 @@ $$
 由此，我们可以尝试基于已经学习过的基于stan构建GLM的方法来构建这样一个模型(不用运行）：
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 stan_model_code <- "
 data {
   int<lower=1> N;               // 总观测数
@@ -312,7 +285,7 @@ model {
 
   // 似然
   for (n in 1:N) {
-    real eta = X[person[n]] + beta[item[n]]; // 线性预测器 η_n = X_i + β_j
+    real eta = X[person[n]] + beta[item[n]]; // 线性预测器 eta_n = X_i + beta_j
     y[n] ~ ordered_logistic(eta, kappa);
   }
 }
@@ -320,7 +293,7 @@ model {
 ```
 
 ::: {style="text-align: left;"}
-看起来有些复杂🤔。事实上，但可以**通过brms的广义线性回归模型框架进行建模，**实现将GLM的核心**“线性预测 + 链接函数”从统计模型向测量模型的**应用扩展。
+看起来有些复杂🤔。事实上，可以**通过brms的广义线性回归模型框架进行建模，**实现将GLM的核心**“线性预测 + 链接函数”从统计模型向测量模型的**应用扩展。
 :::
 
 ---
@@ -374,7 +347,7 @@ family = brmsfamily("cumulative", link = "logit")
 
 ---
 
-**1PL 模型（（One - parameter Logistic Model, or Rasch Model）**
+**1PL 模型（One-parameter Logistic Model, or Rasch Model）**
 
 - 所有题目具有**相同区分度（**通常设为 1）；
 - 题目差异仅体现在**难度（difficulty）或容易度（easiness）**，通常采用后者；
@@ -383,7 +356,7 @@ family = brmsfamily("cumulative", link = "logit")
 在 `brms` 中，1PL 模型可简洁表示为：
 
 ::: {style="text-align: center;"}
-`bf(resp ~ 1 + (1 | subject) + (1 | item))`
+`brms::bf(resp ~ 1 + (1 | subject) + (1 | item))`
 :::
 
 其中：
@@ -412,19 +385,11 @@ $$
 ### Step1: Prepare the data
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 数据清洗：保留核心列+转换为因子
 
 # 随机选择100人，减小计算量
 set.seed(12345)
-new_sample <- sample(df$worker_id,100)
+new_sample <- sample(unique(df$worker_id), 100)
 
 # 选择这100人的数据并为IRT准备
 clean_df <- df %>%
@@ -439,8 +404,8 @@ clean_df <- df %>%
 
 # 查看clean_df关键信息（确认数据结构符合IRT要求）
 cat("数据维度：", dim(clean_df), "\n")
-cat("被试数量：", n_distinct(clean_df$subject), "\n")
-cat("项目数量：", n_distinct(clean_df$item), "\n")
+cat("被试数量：", dplyr::n_distinct(clean_df$subject), "\n")
+cat("项目数量：", dplyr::n_distinct(clean_df$item), "\n")
 cat("作答分数分布：\n")
 table(clean_df$resp)  # 确认是有序多分类（如1-5分）
 head(clean_df,3) # 查看前三列
@@ -451,16 +416,8 @@ head(clean_df,3) # 查看前三列
 ### Step2: Build the model
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 模型公式（cumulative家族对应GRM，无区分度参数）
-irt_formula <- bf(
+irt_formula <- brms::bf(
   resp ~ 1 + (1 | item) + (1 | subject),  # 仅含项目易度和被试特质
   family = brmsfamily("cumulative", link = "logit")  # logit链接适配有序数据
 )
@@ -468,24 +425,25 @@ irt_formula <- bf(
 # 2. 设定先验（弱信息先验，避免干扰数据）
 irt_prior <- c(
   # 被试潜在特质（自我控制水平）标准差：半正态先验（弱信息）
-  prior("normal(0, 1)", class = "sd", group = "subject"),
+  brms::prior("normal(0, 1)", class = "sd", group = "subject"),
   # 项目易度标准差：半正态先验（控制项目难度差异范围）
-  prior("normal(0, 1)", class = "sd", group = "item"),
+  brms::prior("normal(0, 1)", class = "sd", group = "item"),
   # 全局阈值参数：正态先验（确保阈值有序且范围合理）
-  prior("normal(0, 2)", class = "Intercept")
+  brms::prior("normal(0, 2)", class = "Intercept")
 )
 
-#get_prior(
+#brms::get_prior(
   #formula = irt_formula,
   #data = clean_df,
   #family = brmsfamily("cumulative", "logit")
 #)
 
 # 3. 拟合模型（MCMC采样，确保收敛性）
-irt_fit <- brm(
+irt_fit <- brms::brm(
   formula = irt_formula,
   prior = irt_prior,
   data = clean_df,
+  file = "tmpdata/lec13_irt_grm_1pl",  # 缓存：存在即加载
   chains = 4,          # 4条链验证收敛
   iter = 2000,         # 总迭代（1000次预热+1000次推断）
   warmup = 1000,
@@ -494,8 +452,7 @@ irt_fit <- brm(
   control = list(adapt_delta = 0.95)  # 避免采样发散
 )
 
-# 模型一次运行时间较久，建议大家保存模型，避免意外跳出或刷新中断后耗去过长时间🥲。
-saveRDS(irt_fit, "fit_1pl_grm_clean.rds")
+# brm(file=) 已把模型缓存在 tmpdata/，重渲时自动加载，无需再 saveRDS
 ```
 
 ---
@@ -504,7 +461,7 @@ saveRDS(irt_fit, "fit_1pl_grm_clean.rds")
 
 ```r
 # 1. 模型公式（cumulative家族对应GRM，无区分度参数）
-irt_formula <- bf(
+irt_formula <- brms::bf(
   resp ~ beta + theta,
   beta ~ 1 + (1 | item), # 项目难度（固定截距 + 随机项目效应）
   theta ~ 0 + (1 | subject), # 被试能力（无固定截距，均值为0）
@@ -515,21 +472,21 @@ irt_formula <- bf(
 # 2. 设定先验（弱信息先验，避免干扰数据）
 irt_prior <- c(
   # 被试潜在特质（自我控制水平）标准差：半正态先验（弱信息）
-  prior(normal(0, 1), class = "sd", nlpar = "theta"),
+  brms::prior(normal(0, 1), class = "sd", nlpar = "theta"),
   # 项目易度标准差：半正态先验（控制项目难度差异范围）
-  prior(normal(0, 1), class = "sd", nlpar = "beta"),
+  brms::prior(normal(0, 1), class = "sd", nlpar = "beta"),
   # 全局阈值参数：正态先验（确保阈值有序且范围合理）
-  prior(normal(0, 2), class = "Intercept")
+  brms::prior(normal(0, 2), class = "Intercept")
 )
 
-get_prior(
+brms::get_prior(
   formula = irt_formula,
   data = clean_df,
   family = brmsfamily("cumulative", "logit")
 )
 
 # 3. 拟合模型（MCMC采样，确保收敛性）
-irt_fit <- brm(
+irt_fit <- brms::brm(
   formula = irt_formula,
   prior = irt_prior,
   data = clean_df,
@@ -541,41 +498,23 @@ irt_fit <- brm(
   control = list(adapt_delta = 0.95) # 避免采样发散
 )
 
-# 模型一次运行时间较久，建议大家保存模型，避免意外跳出或刷新中断后耗去过长时间🥲。
-saveRDS(irt_fit, "fit_1pl_grm_clean.rds")
 ```
 ---
 
 ### Step3: check the model
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 summary(irt_fit)
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 加载已保存的模型
-#irt_fit <- readRDS("fit_1pl_grm_clean.rds")
+#irt_fit <- readRDS("tmpdata/lec13_irt_grm_1pl.rds")
 
 # 2. 提取模型参数
-thresholds <- fixef(irt_fit)[, "Estimate"]  # 各分数等级的阈值
+thresholds <- brms::fixef(irt_fit)[, "Estimate"]  # 各分数等级的阈值
 
-# 3. 定义能力参数θ范围
+# 3. 定义能力参数 theta 范围
 theta_range <- seq(-4, 4, length.out = 200)
 
 # 4. 计算累积概率（修复版本）
@@ -587,7 +526,7 @@ cum_prob <- sapply(thresholds, function(tau) {
 })
 
 # 构建完整的累积概率矩阵
-# 每行是一个θ值，每列是P(Y ≥ k)
+# 每行是一个 theta 值，每列是P(Y ≥ k)
 category_prob_matrix <- cbind(
   1,                          # P(Y ≥ 1) = 1（所有人）
   cum_prob,                   # P(Y ≥ 2), P(Y ≥ 3), ...
@@ -611,7 +550,13 @@ cat("theta_range长度:", length(theta_range), "\n")
 cat("类别数:", n_categories, "\n")
 cat("prob_df维度:", dim(prob_df), "\n")
 cat("概率范围:", range(prob_df$probability), "\n")
+```
 
+---
+
+**ICC 曲线（GRM 1PL）**
+
+```{r}
 # 5. 绘制ICC曲线
 p1 <- ggplot(prob_df, aes(x = theta, y = probability, color = factor(category))) +
   geom_line(linewidth = 1.2) +
@@ -629,7 +574,7 @@ p1 <- ggplot(prob_df, aes(x = theta, y = probability, color = factor(category)))
   ) +
 
   # APA主题
-  theme_apa() +
+  papaja::theme_apa() +
   theme(
     legend.position = "right",
     legend.title = element_text(size = 12),
@@ -666,7 +611,7 @@ print(p1)
 - **类别功能性(Category Functioning)**
     - 每条曲线是否都有明显的峰值区域
 
-轻松吧😎！现在我们已经成功利用基于brms的贝叶斯方法站在心理测量领域对IRT模型实现了建模。
+so earsy! 现在我们已经成功利用基于brms的贝叶斯方法站在心理测量领域对IRT模型实现了建模。
 
 但，仅仅对模型的构建是远远不够的。要想更靠近“摸不着的大象”，进一步理解模型内部的含义，要求我们对这个构建好的IRT模型进行参数解读。
 
@@ -711,7 +656,7 @@ $$
 - 核心思想：指定观测数据的**概率分布**（如 Bernoulli、cumulative、exgaussian）及如何将线性预测值映射到分布参数的**链接函数**（如 logit、identity、log）。
 
 ::: {style="text-align: center;"}
-`family = brmsfamily(family = "<family>" , link = "<link>"`
+`family = brmsfamily(family = "<family>" , link = "<link>")`
 :::
 
 ```r
@@ -795,12 +740,12 @@ y ~ x1 + x2 + x1:x2 + (1 | item) + (1 | person)
 
 **(c) 分布参数建模（distributional modeling）**
 
-若协变量不仅影响均值（如能力或难度），还可能影响**区分度、方差、阈值等其他分布参数**，可通过 `bf()` 分别建模。
+若协变量不仅影响均值（如能力或难度），还可能影响**区分度、方差、阈值等其他分布参数**，可通过 `brms::bf()` 分别建模。
 
-- 利用 `bf()` 同时建模多个分布参数（如 `mu`, `disc`, `sigma`）：
+- 利用 `brms::bf()` 同时建模多个分布参数（如 `mu`, `disc`, `sigma`）：
 
 ```r
-formula ~ bf(
+formula ~ brms::bf(
    y ~ 1 + (1 |i| item) + (1 |p| person),
    pars2 ~ $1 + (1 |i| item) + (1 |p| person),
    pars3 ~ $1 + (1 |i| item) + (1 |p| person),
@@ -809,7 +754,7 @@ formula ~ bf(
 ```
 
 ```r
-bf(
+brms::bf(
   resp ~ 1 + (1 |i| item) + (1 |p| person),
   disc ~ 1 + (1 |i| item) # 允许区分度 vary by item
 ```
@@ -828,7 +773,7 @@ bf(
 - 在brms中可以表达为：
 
 ```r
-formula ~ bf(
+formula ~ brms::bf(
    y ~ 1 + (1 |i| item) + (1 |p| person),
    pars2 ~ $1 + (1 |i| item) + (1 |p| person),
    pars3 ~ $1 + (1 |i| item) + (1 |p| person),
@@ -839,7 +784,7 @@ formula ~ bf(
 - 如 $\alpha_i(\theta_p + \xi_i)$），需用 `nl = TRUE`：
 
 ```r
-bf(
+brms::bf(
   r2 ~ inv_logit(eta),
   eta ~ 1 + (1 |i| item) + (1 | person),
   nl = TRUE
@@ -850,14 +795,14 @@ bf(
 
 ### prior：先验设定
 
-先验设定可以通过使用 `set_prior()` 函数指定先验，直接应用于 IRT 模型。
+先验设定可以通过使用 `brms::set_prior()` 函数指定先验，直接应用于 IRT 模型。
 
 - 示例：
 
 ```{r}
 prior <- c(
-  set_prior("normal(0, 3)", class = "sd", group = "person"),
-  set_prior("lkj(2)", class = "cor", group = "item")
+  brms::set_prior("normal(0, 3)", class = "sd", group = "person"),
+  brms::set_prior("lkj(2)", class = "cor", group = "item")
 )
 ```
 
@@ -870,7 +815,7 @@ prior <- c(
 **例如：**
 
 ```{=html}
-<table style="min-width: 349px;">
+<table style="min-width: 349px; border-top: 1px solid;">
   <colgroup>
     <col style="width: 299px;">
     <col style="min-width: 25px;">
@@ -883,14 +828,14 @@ prior <- c(
       <th colspan="1" rowspan="1"><p style="text-align: center;">说明</p></th>
     </tr>
     <tr>
-      <td colspan="1" rowspan="1" colwidth="299"><p style="text-align: center;">set_prior("constant(1)", class = "sd", group = "person")</p></td>
+      <td colspan="1" rowspan="1" colwidth="299"><p style="text-align: center;">brms::set_prior("constant(1)", class = "sd", group = "person")</p></td>
       <td colspan="1" rowspan="1"><p style="text-align: center;">real&lt;lower=0&gt; sd_person = 1;</p></td>
       <td colspan="1" rowspan="1"><p style="text-align: center;">固定超参，不是对 theta 向量设先验</p></td>
     </tr>
     <tr>
-      <td colspan="1" rowspan="1" colwidth="299"><p style="text-align: center;">(1 | person)</p></td>
-      <td colspan="1" rowspan="1"><p style="text-align: center;">person ~ normal(0,1);</p><p style="text-align: center;"> theta = sd_person * person;</p></td>
-      <td colspan="1" rowspan="1"><p style="text-align: center;">非中心参数化（基于MCMC）</p></td>
+      <td colspan="1" rowspan="1" colwidth="299" style="border-bottom: 1px solid;"><p style="text-align: center;">(1 | person)</p></td>
+      <td colspan="1" rowspan="1" style="border-bottom: 1px solid;"><p style="text-align: center;">person ~ normal(0,1);</p><p style="text-align: center;"> theta = sd_person * person;</p></td>
+      <td colspan="1" rowspan="1" style="border-bottom: 1px solid;"><p style="text-align: center;">非中心参数化（基于MCMC）</p></td>
     </tr>
   </tbody>
 </table>
@@ -908,30 +853,58 @@ prior <- c(
 - 固定参数（用于模型识别）：
 
 ```r
-set_prior("constant(1)", class = "sd", group = "person")  # 2PL 常用
+brms::set_prior("constant(1)", class = "sd", group = "person")  # 2PL 常用
 ```
 
 ---
 
 **set prior : 直接编写Stan与使用brms框架比较**
 
-| 特征 | 直接编写Stan | 使用brms框架 |
-| :---: | :---: | :---: |
-| **建模方式** | 手动定义每一个参数（如 theta, beta, sigma）及其先验 | 通过高层公式（如 y ~ 1 + (1 \| item) + (1 \| person)）描述模型结构，brms 自动生成 Stan 代码 |
-| **先验指定** | 逐参数或逐向量：为每个自定义参数显式写先验（如 theta ~ normal(0, sigma_theta)） | 按参数类别（class）批量指定：使用 class = "sd"、"cor"、"b" 等对一类参数统一设先验 |
-| **易用性 vs 灵活性** | 灵活但繁琐，易出错 | 简洁高效，适合快速原型，牺牲部分底层控制 |
+```{=html}
+<table style="border-top: 1px solid;">
+  <colgroup>
+    <col style="width: 33%">
+    <col style="width: 33%">
+    <col style="width: 33%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th style="text-align: center;">特征</th>
+      <th style="text-align: center;">直接编写Stan</th>
+      <th style="text-align: center;">使用brms框架</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: center;"><strong>建模方式</strong></td>
+      <td style="text-align: center;">手动定义每一个参数（如 theta, beta, sigma）及其先验</td>
+      <td style="text-align: center;">通过高层公式（如 y ~ 1 + (1 | item) + (1 | person)）描述模型结构，brms 自动生成 Stan 代码</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;"><strong>先验指定</strong></td>
+      <td style="text-align: center;">逐参数或逐向量：为每个自定义参数显式写先验（如 theta ~ normal(0, sigma_theta)）</td>
+      <td style="text-align: center;">按参数类别（class）批量指定：使用 class = “sd”、“cor”、“b” 等对一类参数统一设先验</td>
+    </tr>
+    <tr>
+      <td style="text-align: center; border-bottom: 1px solid;"><strong>易用性 vs 灵活性</strong></td>
+      <td style="text-align: center; border-bottom: 1px solid;">灵活但繁琐，易出错</td>
+      <td style="text-align: center; border-bottom: 1px solid;">简洁高效，适合快速原型，牺牲部分底层控制</td>
+    </tr>
+  </tbody>
+</table>
+```
 
-brms的设计适用于快速迭代IRT模型，通过牺牲底层控制，能够提高建模的效率。并且，在用于构建贝叶斯IRT模型时，因其核心在于将IRT模型转化为GLM，所以先验设定需要与公式语法保持一致。同时，为例服务于心理测量领域的可读性，经过class分组后的参数会比Stan更语义化（如class = “sd" vs. sd_id_Intercept）。
+brms的设计适用于快速迭代IRT模型，通过牺牲底层控制，能够提高建模的效率。并且，在用于构建贝叶斯IRT模型时，因其核心在于将IRT模型转化为GLM，所以先验设定需要与公式语法保持一致。同时，为了服务于心理测量领域的可读性，经过class分组后的参数会比Stan更语义化（如class = “sd" vs. sd_id_Intercept）。
 
 ---
 
 ## Conclusion
 
-brms将 IRT 模型视为广义（或非线性）多层回归模型，利用family, formula,以及prior三个核心参数通过层级先验、非线性公式语法和丰富的响应分布族，实现了对多种 IRT 模型类型在基于贝叶斯框架下的的统一表达与估计👍。
+brms将 IRT 模型视为广义（或非线性）多层回归模型，利用family, formula,以及prior三个核心参数通过层级先验、非线性公式语法和丰富的响应分布族，实现了对多种 IRT 模型类型在基于贝叶斯框架下的的统一表达与估计。
 
 由此可见，对于贝叶斯框架在心理学中的应用是十分灵活的，它不仅可以用于解决统计问题，还可以用于解决今天我们所遇到的测量问题，此外也能被用于作为认知过程的建模，等等... 其核心在于提供给了我们对于不确定性解释的一种视角，即基于数据实现对于各种情景下的可能性估计，这有助于我们以不断推演、更新的方式去进一步靠近有关心理乃至世界运作机制的“ground truth”。
 
-在学习了如何基于brms实现贝叶斯IRT模型构建以及如何对其参数进行解释后，我们将进行coding的练习实操部分😋！
+在学习了如何基于brms实现贝叶斯IRT模型构建以及如何对其参数进行解释后，我们将进行coding的练习实操部分！
 
 ---
 
@@ -943,63 +916,34 @@ brms将 IRT 模型视为广义（或非线性）多层回归模型，利用famil
 
 接下来，我们将尝试自己利用该量表数据来构建一个基于brms的1PL模型！
 
-*（加油！你是最棒的～🫶🏻）*
-
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: true
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
-df_raw <- read.csv('data/Data_Raw_HPP_Multi_Site_Share.csv')
+df_raw <- bruceR::import('data/Data_Raw_HPP_Multi_Site_Share.csv')
 
 # 筛选站点为"Tsinghua"的数据
 df <- df_raw %>%
-  filter(Site == "Tsinghua")
+  dplyr::filter(Site == "Tsinghua")
 df
 ```
 
 - 预处理：
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: true
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 检查 stress1–stress14 是否存在
 stress_cols <- paste0("stress", 1:14)
 missing <- setdiff(stress_cols, names(df))
 if (length(missing) > 0) stop("缺失题目列: ", paste(missing, collapse = ", "))
 
-# 提取题目 + 创建 ID
-df_pss <- df %>%
-  select(all_of(stress_cols)) %>%
-  mutate(person_id = row_number()) %>%
-  select(person_id, all_of(stress_cols))
-
-# 反向计分（假设量表为 1–5）
-reverse_items <- c(4, 5, 10, 11, 13, 14)
-df_pss <- df_pss %>%
-  mutate(across(all_of(paste0("stress", reverse_items)), ~ 6 - .x))
-
-# 提取题目 + 创建 ID
+# 随机抽取 100 名被试并转为长格式
 set.seed(12345)
 df_pss_long <- df %>%
-  select(all_of(stress_cols)) %>%
-  mutate(subject = row_number()) %>%
+  dplyr::select(tidyselect::all_of(stress_cols)) %>%
+  dplyr::mutate(subject = dplyr::row_number()) %>%
   dplyr::mutate(subject = paste("s", subject, sep = "")) %>%
   # 随机选择100个人的数据作为测试
-  slice_sample(n=100) %>%
-  select(subject, all_of(stress_cols)) %>%
+  dplyr::slice_sample(n=100) %>%
+  dplyr::select(subject, tidyselect::all_of(stress_cols)) %>%
   # 转为长格式
   tidyr::pivot_longer(
-      cols=starts_with("stress"),
+      cols=tidyselect::starts_with("stress"),
       names_to = "item",
       values_to = "resp"
   )
@@ -1018,21 +962,13 @@ head(df_pss_long)
 在 `brms` 中，1PL 模型可简洁表示为：
 
 ::: {style="text-align: center;"}
-`bf(resp ~ 1 + (1 | item) + (1 | subject))`
+`brms::bf(resp ~ 1 + (1 | item) + (1 | subject))`
 :::
 
 ---
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 模型公式（bernoulli("logit")家族对应1PL，无区分度参数）
-irt_formula_1pl <- bf(
+irt_formula_1pl <- brms::bf(
   resp ~ 1 + (1 | item) + (1 | subject),
   #family = (bernoulli("logit"))
   family = brmsfamily("cumulative", link = "logit")  # logit链接适配有序数据
@@ -1041,28 +977,21 @@ irt_formula_1pl <- bf(
 # 2. 设定先验（弱信息先验，避免干扰数据）# 可以先用brms内置的先验
 #irt_prior_1pl <- c(
 #  # 被试潜在特质标准差
-#  prior("normal(0, 2)", class = "...", group = "..."),
+#  brms::prior("normal(0, 2)", class = "...", group = "..."),
 #  # 项目易度标准差
-#  prior("normal(0, 2)", class = "...", group = "..."),
+#  brms::prior("normal(0, 2)", class = "...", group = "..."),
 #  # 全局阈值参数：正态先验（确保阈值有序且范围合理）
-#  prior("normal(0, 5)", class = "Intercept")
+#  brms::prior("normal(0, 5)", class = "Intercept")
 #)
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 3. 拟合模型（MCMC采样，确保收敛性）
-irt_fit_1pl <- brm(
+irt_fit_1pl <- brms::brm(
   formula = irt_formula_1pl,
   # prior = ...,
   data = df_pss_long,
+  file = "tmpdata/lec13_pss_1pl",  # 缓存：存在即加载
   chains = 4,          # 4条链验证收敛
   iter = 2000,         # 总迭代（1000次预热+1000次推断）
   warmup = 1000,
@@ -1073,33 +1002,17 @@ irt_fit_1pl <- brm(
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 可以查看brms使用的priors是什么
-get_prior(
+brms::get_prior(
   formula = irt_formula_1pl,
-  data = df_pss_long,
-  family = (bernoulli("logit"))
+  data = df_pss_long
+  # family 由 brms::bf() 中的 cumulative 决定，勿再传入 bernoulli
 )
 
 summary(irt_fit_1pl)
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1PL 收敛可视化（迹图+密度图）
 param_1pl <- c("sd_item__Intercept", "sd_subject__Intercept")
 
@@ -1113,7 +1026,7 @@ p1_dens <- bayesplot::mcmc_dens(irt_fit_1pl, pars = param_1pl, facet_args = list
   theme(plot.title = element_text(hjust = 0.5, size = 12))+
   papaja::theme_apa()
 
-grid.arrange(p1_trace, p1_dens, ncol = 1, heights = c(2, 1))
+gridExtra::grid.arrange(p1_trace, p1_dens, ncol = 1, heights = c(2, 1))
 ```
 
 ---
@@ -1152,7 +1065,7 @@ IRT 模型有多种类别，涵盖不同响应格式，主要包括：
 在 `brms` 中，无需使用复杂的非线性公式`nl = TRUE`，而采用更简洁的**分布参数建模（distributional modeling）**：
 
 ```r
-bf(
+brms::bf(
   resp ~ 1 + (1 |i| item) + (1 | subject),
   disc ~ 1 + (1 |i| item)
 )
@@ -1181,37 +1094,30 @@ $$
 
 - 拟合模型
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 设定先验（新增区分度参数的先验）
 prior_2pl <- c(
   # 被试特质标准差：固定为1（解决模型识别问题，IRT核心设定）
-  prior("constant(1)", class = "sd", group = "subject"),
+  brms::prior("constant(1)", class = "sd", group = "subject"),
   # 项目易度标准差：与1PL一致，保证可比性
-  prior("normal(0, 1)", class = "sd", group = "item"),
-  # 项目区分度（disc参数）标准差：对数正态先验（确保αᵢ>0，弱信息）
-  prior("normal(0, 0.5)", class = "sd", group = "item", dpar = "disc"),
+  brms::prior("normal(0, 1)", class = "sd", group = "item"),
+  # 项目区分度（disc参数）标准差：对数正态先验（确保 alpha_i > 0，弱信息）
+  brms::prior("normal(0, 0.5)", class = "sd", group = "item", dpar = "disc"),
   # 全局阈值参数：与1PL一致，保证可比性
-  prior("normal(0, 2)", class = "Intercept")
+  brms::prior("normal(0, 2)", class = "Intercept")
 )
 
 # 2. 模型公式（新增disc参数预测项目区分度）
-formula_2pl <- bf(
+formula_2pl <- brms::bf(
   resp ~ 1 + (1 |i| item) + (1 | subject),  # |i|关联项目易度与区分度
   disc ~ 1 + (1 |i| item),                  # 独立估计每个项目的区分度
   family = brmsfamily("cumulative", link = "logit")
 )
 
 # 3. 拟合模型（参数与1PL一致，保证对比公平性）
-fit_2pl <- brm(
+fit_2pl <- brms::brm(
   formula = formula_2pl,
   data = clean_df,
+  file = "tmpdata/lec13_irt_grm_2pl",  # 缓存：存在即加载
   prior = prior_2pl,
   chains = 4,
   iter = 2000,
@@ -1221,8 +1127,7 @@ fit_2pl <- brm(
   control = list(adapt_delta = 0.95)
 )
 
-# again: 模型一次运行时间较久，建议大家保存模型，避免意外跳出或刷新中断后耗去过长时间🥲。
-#saveRDS(fit_2pl, "fit_2pl_grm_clean.rds")
+# 模型已由 brm(file=) 缓存在 tmpdata/lec13_irt_grm_2pl.rds，重渲时自动加载
 #fit_2pl
 ```
 
@@ -1230,20 +1135,12 @@ fit_2pl <- brm(
 
 - 参数提取
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 统一可视化风格为APA格式（papaja包的theme_apa()）
 theme_set(papaja::theme_apa())
 
 # 加载模型
-#fit_1pl <- readRDS("tmpdata/irt_fit_grm_clean.rds")
-#fit_2pl <- readRDS("tmpdata/fit_2pl_grm_clean.rds")
+#irt_fit <- readRDS("tmpdata/lec13_irt_grm_1pl.rds")
+#fit_2pl <- readRDS("tmpdata/lec13_irt_grm_2pl.rds")
 
 
 # 核心参数提取（用于模型评估可视化）
@@ -1252,26 +1149,18 @@ param_2pl <- c("sd_item__Intercept", "sd_subject__Intercept", "sd_item__disc_Int
 
 # 核心数据提取（用于后续对比）
 clean_data <- irt_fit$data  # 两种模型使用同一数据，保证对比公平性
-n_subj <- n_distinct(clean_data$subject)
-n_item <- n_distinct(clean_data$item)
+n_subj <- dplyr::n_distinct(clean_data$subject)
+n_item <- dplyr::n_distinct(clean_data$item)
 cat(sprintf("分析数据：被试数=%d，项目数=%d，作答记录数=%d\n",
             n_subj, n_item, nrow(clean_data)))
 ```
 
 ---
 
-- 模型拟合可视化
+- 模型拟合可视化：1PL GRM
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 1PL GRM收敛可视化（迹图+密度图）
-p1_trace <- bayesplot::mcmc_trace(..., pars = ..., facet_args = list(ncol = 1)) +
+p1_trace <- bayesplot::mcmc_trace(irt_fit, pars = param_1pl, facet_args = list(ncol = 1)) +
   ggtitle("Trace Plots of 1PL GRM Core Parameters") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))  # APA标题居中
 
@@ -1279,20 +1168,16 @@ p1_dens <- bayesplot::mcmc_dens(irt_fit, pars = param_1pl, facet_args = list(nco
   ggtitle("Posterior Density Plots of 1PL GRM Core Parameters") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
-grid.arrange(p1_trace, p1_dens, ncol = 1, heights = c(2, 1))
+gridExtra::grid.arrange(p1_trace, p1_dens, ncol = 1, heights = c(2, 1))
 ```
 
+---
+
+- 模型拟合可视化：2PL GRM
+
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 2. 2PL GRM收敛可视化
-p2_trace <- bayesplot::mcmc_trace(..., pars = ..., facet_args = list(ncol = 1)) +
+p2_trace <- bayesplot::mcmc_trace(fit_2pl, pars = param_2pl, facet_args = list(ncol = 1)) +
   ggtitle("Trace Plots of 2PL GRM Core Parameters") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
@@ -1300,19 +1185,11 @@ p2_dens <- bayesplot::mcmc_dens(fit_2pl, pars = param_2pl, facet_args = list(nco
   ggtitle("Posterior Density Plots of 2PL GRM Core Parameters") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
-grid.arrange(p2_trace, p2_dens, ncol = 1, heights = c(2, 1))
+gridExtra::grid.arrange(p2_trace, p2_dens, ncol = 1, heights = c(2, 1))
 ```
 
 - 计算loo
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 计算LOO指标（leave-one-out交叉验证，避免过拟合）
 loo::loo(irt_fit,fit_2pl)
 
@@ -1322,38 +1199,30 @@ loo::loo(irt_fit,fit_2pl)
 
 - 后验预测检验
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 生成后验预测样本
-ppd_1pl <- brms::posterior_predict(..., draws = 1000)
-ppd_2pl <- brms::posterior_predict(..., draws = 1000)
+ppd_1pl <- brms::posterior_predict(irt_fit, draws = 1000)
+ppd_2pl <- brms::posterior_predict(fit_2pl, draws = 1000)
 
 # 1. Density图重叠（实际数据vs预测数据）
-p_ppc_dens_1pl <- ppc_dens_overlay(y = clean_data$resp, yrep = ppd_1pl[1:50, ]) +
+p_ppc_dens_1pl <- bayesplot::ppc_dens_overlay(y = clean_data$resp, yrep = ppd_1pl[1:50, ]) +
   labs(x = "Response Score", y = "Density", title = "1PL GRM Posterior Predictive Density Overlap") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
-p_ppc_dens_2pl <- ppc_dens_overlay(y = clean_data$resp, yrep = ppd_2pl[1:50, ]) +
+p_ppc_dens_2pl <- bayesplot::ppc_dens_overlay(y = clean_data$resp, yrep = ppd_2pl[1:50, ]) +
   labs(x = "Response Score", y = "Density", title = "2PL GRM Posterior Predictive Density Overlap") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
 # 2. 均值统计量对比（实际均值vs预测均值分布）
-p_ppc_mean_1pl <- ppc_stat(y = clean_data$resp, yrep = ppd_1pl, stat = "mean") +
+p_ppc_mean_1pl <- bayesplot::ppc_stat(y = clean_data$resp, yrep = ppd_1pl, stat = "mean") +
   labs(x = "Mean Response Score", y = "Density", title = "1PL GRM Posterior Predictive Mean Comparison") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
-p_ppc_mean_2pl <- ppc_stat(y = clean_data$resp, yrep = ppd_2pl, stat = "mean") +
+p_ppc_mean_2pl <- bayesplot::ppc_stat(y = clean_data$resp, yrep = ppd_2pl, stat = "mean") +
   labs(x = "Mean Response Score", y = "Density", title = "2PL GRM Posterior Predictive Mean Comparison") +
   theme(plot.title = element_text(hjust = 0.5, size = 12))
 
 # 组合PPC图
-grid.arrange(p_ppc_dens_1pl, p_ppc_dens_2pl, p_ppc_mean_1pl, p_ppc_mean_2pl,
+gridExtra::grid.arrange(p_ppc_dens_1pl, p_ppc_dens_2pl, p_ppc_mean_1pl, p_ppc_mean_2pl,
              ncol = 1, nrow = 4)
 ```
 
@@ -1361,41 +1230,33 @@ grid.arrange(p_ppc_dens_1pl, p_ppc_dens_2pl, p_ppc_mean_1pl, p_ppc_mean_2pl,
 
 - 提取随机效应
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 提取被试随机效应（后验摘要）
-subj_ranef_1pl <- ranef(irt_fit, summary = TRUE)$subject
-subj_ranef_2pl <- ranef(fit_2pl, summary = TRUE)$subject
+subj_ranef_1pl <- brms::ranef(irt_fit, summary = TRUE)$subject
+subj_ranef_2pl <- brms::ranef(fit_2pl, summary = TRUE)$subject
 # 转换为数据框，并添加行名作为 subject ID
 subj_df_1pl <- as.data.frame(subj_ranef_1pl) %>%
-  rownames_to_column("subject") %>%
-  rename(
+  tibble::rownames_to_column("subject") %>%
+  dplyr::rename(
     Estimate = Estimate.Intercept,
     Lower = Q2.5.Intercept,
     Upper = Q97.5.Intercept
   ) %>%
   # 按 Estimate 排序
-  arrange(Estimate) %>%
+  dplyr::arrange(Estimate) %>%
   # 添加排序后的编号（Person Number）
-  mutate(Person_Number = row_number())
+  dplyr::mutate(Person_Number = dplyr::row_number())
 
 subj_df_2pl <- as.data.frame(subj_ranef_2pl) %>%
-  rownames_to_column("subject") %>%
-  rename(
+  tibble::rownames_to_column("subject") %>%
+  dplyr::rename(
     Estimate = Estimate.Intercept,
     Lower = Q2.5.Intercept,
     Upper = Q97.5.Intercept
   ) %>%
   # 按 Estimate 排序
-  arrange(Estimate) %>%
+  dplyr::arrange(Estimate) %>%
   # 添加排序后的编号（Person Number）
-  mutate(Person_Number = row_number())
+  dplyr::mutate(Person_Number = dplyr::row_number())
 
 ```
 
@@ -1403,14 +1264,6 @@ subj_df_2pl <- as.data.frame(subj_ranef_2pl) %>%
 
 - 绘制森林图
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 绘制 1pl 森林图（排序后）
 p_person_1pl <- ggplot(subj_df_1pl, aes(x = Estimate, y = Person_Number)) +
   # 绘制 95% CI 区间
@@ -1423,26 +1276,17 @@ p_person_1pl <- ggplot(subj_df_1pl, aes(x = Estimate, y = Person_Number)) +
     y = "Person Number (Sorted)",
     title = "Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_1pl."
   ) +
-  papaja::theme_apa()
-
+  papaja::theme_apa() +
   # 确保 X 轴范围合理
   scale_x_continuous(limits = c(-5, 5))
 
-  p_person_1pl
+p_person_1pl
 ```
 
 ---
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
-# 绘制 2pl 森林图（排序后
+# 绘制 2pl 森林图（排序后）
 p_person_2pl <- ggplot(subj_df_2pl, aes(x = Estimate, y = Person_Number)) +
   # 绘制 95% CI 区间
   geom_errorbar(aes(xmin = Lower, xmax = Upper), width = 0.2, color = "gray50", size = 0.8) +
@@ -1454,45 +1298,36 @@ p_person_2pl <- ggplot(subj_df_2pl, aes(x = Estimate, y = Person_Number)) +
     y = "Person Number (Sorted)",
     title = "Posterior means and 95% credible intervals of person parameters (sorted) as estimated by model fit_2pl."
   ) +
-  papaja::theme_apa()
-
+  papaja::theme_apa() +
   # 确保 X 轴范围合理
   scale_x_continuous(limits = c(-5, 5))
 
-  p_person_2pl
+p_person_2pl
 ```
 
 ---
 
 - 提取项目易度/易度和区分度
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1PL: 提取项目易度（随机效应）
-ranef_1pl <- ranef(irt_fit, summary = TRUE)$item
+ranef_1pl <- brms::ranef(irt_fit, summary = TRUE)$item
 
 # 转换为数据框
 df <- as.data.frame(ranef_1pl)
 
 # 根据实际列名重命名
 item_1pl <- df %>%
-  rownames_to_column("item") %>%
-  rename(
+  tibble::rownames_to_column("item") %>%
+  dplyr::rename(
     Easiness_Mean = Estimate.Intercept,
     Easiness_Lower = Q2.5.Intercept,
     Easiness_Upper = Q97.5.Intercept
   ) %>%
-  mutate(
+  dplyr::mutate(
     Model = "1PL GRM",
     Discrimination_Mean = 1
   ) %>%
-  select(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean)
+  dplyr::select(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean)
 
 item_1pl
 ```
@@ -1500,21 +1335,13 @@ item_1pl
 ---
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 2PL: 提取项目易度和区分度
-ranef_2pl <- ranef(fit_2pl, summary = TRUE)
+ranef_2pl <- brms::ranef(fit_2pl, summary = TRUE)
 
 # 易度（主公式）
 easiness_df <- as.data.frame(ranef_2pl$item) %>%
-  rownames_to_column("item") %>%
-  rename(
+  tibble::rownames_to_column("item") %>%
+  dplyr::rename(
     Easiness_Mean = Estimate.Intercept,
     Easiness_Lower = Q2.5.Intercept,
     Easiness_Upper = Q97.5.Intercept
@@ -1522,34 +1349,26 @@ easiness_df <- as.data.frame(ranef_2pl$item) %>%
 
 # 区分度（disc 公式）
 disc_df <- as.data.frame(ranef_2pl$item) %>%
-  rownames_to_column("item") %>%
-  rename(
+  tibble::rownames_to_column("item") %>%
+  dplyr::rename(
     Discrimination_Mean = Estimate.disc_Intercept,
     Discrimination_Lower = Q2.5.disc_Intercept,
     Discrimination_Upper = Q97.5.disc_Intercept
   )
 
 # 合并
-item_2pl <- full_join(easiness_df, disc_df, by = "item") %>%
-  mutate(Model = "2PL GRM") %>%
-  select(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean,Discrimination_Lower, Discrimination_Upper)
+item_2pl <- dplyr::full_join(easiness_df, disc_df, by = "item") %>%
+  dplyr::mutate(Model = "2PL GRM") %>%
+  dplyr::select(Model, item, Easiness_Mean, Easiness_Lower, Easiness_Upper, Discrimination_Mean,Discrimination_Lower, Discrimination_Upper)
 
 item_2pl
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
-item_comp <- bind_rows(item_1pl, item_2pl) %>%
-  arrange(item, Model)
+item_comp <- dplyr::bind_rows(item_1pl, item_2pl) %>%
+  dplyr::arrange(item, Model)
 
-kable(head(item_comp, 12),
+knitr::kable(head(item_comp, 12),
       caption = "Table 3: Item Parameter Comparison (Easiness: Negative=Hard, Positive=Easy; Discrimination: >0.5=Effective)",
       align = "c")
 ```
@@ -1558,19 +1377,11 @@ kable(head(item_comp, 12),
 
 - 项目区分度和易度对比
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 1. 项目区分度对比（仅2PL有区分度，1PL固定为1）
 disc_data <- item_2pl %>%
-  mutate(Discrimination_1PL = 1) %>%  # Add 1PL reference line
-  arrange(desc(Discrimination_Mean)) %>%
-  mutate(item = factor(item, levels = item))  # Sort by discrimination
+  dplyr::mutate(Discrimination_1PL = 1) %>%  # Add 1PL reference line
+  dplyr::arrange(desc(Discrimination_Mean)) %>%
+  dplyr::mutate(item = factor(item, levels = item))  # Sort by discrimination
 
 p_disc <- ggplot(disc_data, aes(x = item)) +
   geom_point(aes(y = Discrimination_Mean, color = "2PL GRM"), size = 3) +
@@ -1584,14 +1395,14 @@ p_disc <- ggplot(disc_data, aes(x = item)) +
   coord_flip()  # Horizontal layout for readability
 
 # 2. 项目易度对比（两种模型同一项目易度差异）
-easiness_data <- full_join(
-  item_1pl %>% select(item, Easiness_1PL = Easiness_Mean),
-  item_2pl %>% select(item, Easiness_2PL = Easiness_Mean),
+easiness_data <- dplyr::full_join(
+  item_1pl %>% dplyr::select(item, Easiness_1PL = Easiness_Mean),
+  item_2pl %>% dplyr::select(item, Easiness_2PL = Easiness_Mean),
   by = "item"
 ) %>%
-  mutate(Easiness_Difference = Easiness_2PL - Easiness_1PL) %>%
-  arrange(desc(Easiness_Difference)) %>%
-  mutate(item = factor(item, levels = item))
+  dplyr::mutate(Easiness_Difference = Easiness_2PL - Easiness_1PL) %>%
+  dplyr::arrange(desc(Easiness_Difference)) %>%
+  dplyr::mutate(item = factor(item, levels = item))
 
 p_easiness <- ggplot(easiness_data, aes(x = item)) +
   geom_point(aes(y = Easiness_1PL, color = "1PL GRM"), size = 2.5) +
@@ -1604,23 +1415,15 @@ p_easiness <- ggplot(easiness_data, aes(x = item)) +
   coord_flip()
 
 
-grid.arrange(p_disc, p_easiness, ncol = 1)
+gridExtra::grid.arrange(p_disc, p_easiness, ncol = 1)
 ```
 
 ---
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 extract_subj_trait <- function(fit, model_name) {
   subj_trait <- tryCatch(
-    ranef(fit, summary = TRUE)$subject,
+    brms::ranef(fit, summary = TRUE)$subject,
     error = function(e) {
       message("Subject random effects not available for ", model_name)
       return(NULL)
@@ -1643,41 +1446,25 @@ extract_subj_trait <- function(fit, model_name) {
   }
 
   df %>%
-    rownames_to_column("subject") %>%
-    rename(!!sym(paste0("Trait_", gsub(" ", "_", model_name))) := !!est_col) %>%
-    select(subject, everything())
+    tibble::rownames_to_column("subject") %>%
+    dplyr::rename(!!rlang::sym(paste0("Trait_", gsub(" ", "_", model_name))) := !!est_col) %>%
+    dplyr::select(subject, tidyselect::everything())
 }
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: true
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 #被试特质（self-control) 提取
 subj_1pl <- extract_subj_trait(irt_fit, "1PL GRM")
 subj_2pl <- extract_subj_trait(fit_2pl, "2PL GRM")
 
 # 合并
-subj_comp <- full_join(subj_1pl, subj_2pl, by = "subject") %>% drop_na()
+subj_comp <- dplyr::full_join(subj_1pl, subj_2pl, by = "subject") %>% tidyr::drop_na()
 subj_comp
 ```
 
 ---
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 相关性计算
 pearson_corr <- cor(subj_comp$Trait_1PL_GRM, subj_comp$Trait_2PL_GRM)
 spearman_corr <- cor(subj_comp$Trait_1PL_GRM, subj_comp$Trait_2PL_GRM, method = "spearman")
@@ -1687,14 +1474,6 @@ print(paste("Spearman ρ =", round(spearman_corr, 3)))
 ```
 
 ```{r}
-#| notebookId: 69314bc9acf9f6be535fa68b
-#| jupyter: {}
-#| collapsed: false
-#| scrolled: false
-#| tags: []
-#| slideshow: {slide_type: slide}
-#| trusted: true
-#| hide_input: false
 # 特质估计一致性
 p_subj_corr <- ggplot(subj_comp, aes(x = Trait_1PL_GRM, y = Trait_2PL_GRM)) +
   geom_point(alpha = 0.6, size = 2) +
