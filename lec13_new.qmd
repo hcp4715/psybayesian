@@ -254,22 +254,22 @@ $\eta = \theta - \beta = 0.5 - (-0.2) = 0.7$
 
 - **$\beta_0$**:
 $$
-\beta_0 \sim \mathcal{N}(0, 1^2)
+\beta_0 \sim N(0, 1^2)
 $$
 
 - **$X_{i}$ (**被试能力):
 $$
-X_i \sim \mathcal{N}(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
+X_i \sim N(0, \sigma_X^2), \quad \sigma_X \sim \text{Half-Normal}(0, 1)
 $$
 
 - **$\beta_{j}$**(题项难度):
 $$
-\beta_j \sim \mathcal{N}(0, \sigma_\beta^2), \quad \sigma_\beta \sim \text{Half-Normal}(0, 1)
+\beta_j \sim N(0, \sigma_\beta^2), \quad \sigma_\beta \sim \text{Half-Normal}(0, 1)
 $$
 
 - **$\kappa$**(阈值):
 $$
-\kappa_k \sim \mathcal{N}(0, 2^2), \quad \kappa_1 < \kappa_2 < \kappa_3 < \kappa_4
+\kappa_k \sim N(0, 2^2), \quad \kappa_1 < \kappa_2 < \kappa_3 < \kappa_4
 $$
 
 ---
