@@ -1,120 +1,122 @@
 ---
-title: '<center> Lecture14 : Hierarchical Models </center>'
-jupyter: ir
+title: "高级心理统计 · 第 14 讲"
+subtitle: "Hierarchical Models · 层级模型"
+author: "胡传鹏 (Dr. Hu Chuan-Peng)"
+institute: "南京师范大学心理学院 · School of Psychology, Nanjing Normal University"
+output-file: lec14.html
+format:
+  revealjs:
+    theme: default
+    auto-stretch: false
+    slide-level: 2
+    slide-number: true
+    show-slide-number: all
+    transition: slide
+    width: 1600
+    height: 900
+    css: lec.css
+    code-overflow: scroll
+    code-copy: true
+    code-fold: true
+execute:
+  echo: true
+  message: false
+  warning: false
 ---
 
- 
-## <center> Instructor: Dr. Hu Chuan-Peng </center> 
+## 回顾 · 以随机点运动任务为例
 
+本节课我们依旧以**随机点运动任务**（Random Motion Dot Task）为例，之前的课中，我们仅选取一个被试的例子，但实际上在真实的心理学研究中，我们不会仅针对一个被试进行研究，针对多个被试的反应时间数据，我们要怎么建立模型呢？
 
-## 回顾  
+* 参与者的任务是判断这些点的主要移动方向（例如，向左还是向右）。
 
-### 以随机点运动任务为例  
+![](assets/figs/lec14/rkz1ehen1l.png){width="690px"}
 
-本节课我们依旧以**随机点运动任务**（Random Motion Dot Task）为例，之前的课中，我们仅选取一个被试的例子，但实际上在真实的心理学研究中，我们不会仅针对一个被试进行研究，针对多个被试的反应时间数据，我们要怎么建立模型呢？  
+## 反应时间数据的挑战
 
-* 参与者的任务是判断这些点的主要移动方向（例如，向左还是向右）。  
+* 被试间的差异：不同被试的反应时间可能有较大差异。
 
+* 数据偏倚：反应时间可能受到各种因素的影响（如疲劳、动机等），而这些因素在被试间是不一致的。
 
-![Image Name](https://cdn.kesci.com/upload/image/rkz1ehen1l.png?imageView2/0/w/720/h/960)  
-
-<div style="padding-bottom: 30px;"></div>  
-
-
-**反应时间数据的挑战：**  
-
-* 被试间的差异：不同被试的反应时间可能有较大差异。  
-* 数据偏倚：反应时间可能受到各种因素的影响（如疲劳、动机等），而这些因素在被试间是不一致的。  
-
-
-* 与传统的频率学派方法不同，贝叶斯方法能够将先验信息（例如，关于群体或个体的预期分布）与数据结合，通过推断逐步修正不确定性，从而得出更精确的估计。  
+* 与传统的频率学派方法不同，贝叶斯方法能够将先验信息（例如，关于群体或个体的预期分布）与数据结合，通过推断逐步修正不确定性，从而得出更精确的估计。
 
 * 对于多个被试的反应时间数据，贝叶斯层级模型通过引入“群体层”和“个体层”，在建模过程中既考虑到个体差异，也能够捕捉到群体总体趋势，从而更全面地理解反应时间数据背后的复杂结构。
 
+## 大纲
 
-### 大纲  
-在本节课中，我们将介绍层级模型(hierarchical model)。主要内容：  
-- 了解层级数据结构的形式  
-- 三种对待处理层级数据的思路：完全池化(complete pooling),  非池化(no pooling), 部分池化(patial pooling)  
-- 了解组间变异(between variability)和组内变异(within variability)的差异  
-- 通过 brm 实现三种不同的模型，并理解分层模型的意义  
+在本节课中，我们将介绍层级模型(hierarchical model)。主要内容：
 
+- 了解层级数据结构的形式
+
+- 三种处理层级数据的思路：完全池化(complete pooling),  非池化(no pooling), 部分池化(partial pooling)
+
+- 了解组间变异(between variability)和组内变异(within variability)的差异
+
+- 通过 brm 实现三种不同的模型，并理解分层模型的意义
+
+::: {style="font-size: 70%;"}
 > 注：层级模型有许多别名，多层线性模型（Hierarchical Linear Model，HLM），也叫多水平模型（Multilevel Model，MLM），线性混合模型（Linear Mixed Model）混合效应模型（Mixed Effects Model）随机效应模型（Random Effects Model)
+:::
 
-## 层级数据结构  
+## 层级数据结构
 
-在心理学实验中，层级数据或分组数据(hierarchical or grouped data)十分常见，例如：  
+在心理学实验中，层级数据或分组数据(hierarchical or grouped data)十分常见，例如：
 
-1. 设计不同的实验条件，在同一实验条件下收集多个数据(实验条件为组)  
-2. 划分不同的人群，在同类人群中收集多个数据(人群为组)  
-3. 在一种实验条件内，被试需要重复对同种刺激做出反应(被试为组)  
+1. 设计不同的实验条件，在同一实验条件下收集多个数据(实验条件为组)
 
-同时，根据下图可以看出，尽管数据内容有所不同，但其层级结构具有高度相似性，均呈现出分层式的组织方式。  
+2. 划分不同的人群，在同类人群中收集多个数据(人群为组)
 
-无论是学校-系-被试的层次，还是群体-被试-反应时间的结构，数据的组织逻辑都体现为从整体到局部的逐级细分。  
+3. 在一种实验条件内，被试需要重复对同种刺激做出反应(被试为组)
 
-![Image Name](https://cdn.kesci.com/upload/sod2y12sei.png?imageView2/0/w/960/h/960)  
+## 层级数据结构 · 从整体到局部
+
+同时，根据下图可以看出，尽管数据内容有所不同，但其层级结构具有高度相似性，均呈现出分层式的组织方式。
+
+无论是学校-系-被试的层次，还是群体-被试-反应时间的结构，数据的组织逻辑都体现为从整体到局部的逐级细分。
+
+![](assets/figs/lec14/sod2y12sei.png){width="725px"}
+
+## 多个被试的反应时间数据
 
 在之前使用的数据中，层级数据表现为来自多个被试的反应时间数据。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# 安装和加载包
-options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))
-if (!requireNamespace('pacman', quietly = TRUE)) {
-    install.packages('pacman')
-}
-pacman::p_load("tidyverse","ggplot2", "dplyr","gridExtra","patchwork","papaja", "bayesplot",
-               "rstan","bridgesampling", 'logspline', "easystats", "brms", "RColorBrewer") 
-options(warn = -1)  # 抑制警告
+#| label: setup
+#| include: false
+library(magrittr)
+library(ggplot2)
+library(patchwork)
+
+knitr::opts_chunk$set(fig.path = "assets/figs/lec14/", fig.align = "center")
+dir.create("tmpdata", showWarnings = FALSE)
+set.seed(84735)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: rt-data
 # 导入示例数据
 df_raw <- read.csv('data/evans2020JExpPsycholLearn_exp1_full_data.csv')
 
 df_raw[1:5, c("subject", "RT")] # 显示前五行的数据
 ```
 
-### 数据可视化  
+## 数据可视化 · 平均反应时间
 
-对所有被试的反应时间的平均值进行可视化，可以发现  
+对所有被试的反应时间的平均值进行可视化，可以发现
 
-* 不同被试的平均反应时间差异较大 
+* 不同被试的平均反应时间差异较大
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width=15, repr.plot.height=6) #自定义画布大小
-
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "69%"
 # 计算每个被试的平均反应时间和标准误差
 subject_stats <- df_raw %>%
   dplyr::group_by(subject) %>%
   dplyr::summarise(
     mean = mean(RT, na.rm = TRUE),
     std = sd(RT, na.rm = TRUE),
-    count = n()
+    count = dplyr::n()
   ) %>%
   dplyr::ungroup() %>%
   dplyr::mutate(
@@ -129,7 +131,7 @@ p <- ggplot2::ggplot(data = subject_stats, ggplot2::aes(x = reorder(subject, -me
   ggplot2::geom_errorbar(
     ggplot2::aes(ymin = mean - sem, ymax = mean + sem),
     width = 0.2,
-    size = 0.8,
+    linewidth = 0.8,
     color = "darkblue",
     position = ggplot2::position_dodge(width = 0.9)
   ) +
@@ -151,17 +153,14 @@ p <- ggplot2::ggplot(data = subject_stats, ggplot2::aes(x = reorder(subject, -me
 print(p)
 ```
 
-<p>由于被试数量较多，作为演示，下面将仅使用其中5个被试的数据作为演示。</p><p></p><p>此外，为保证数据更加“干净”，仅选择单一的percentCoherence 水平（“ 5%”）时的RT数据进行分析，暂时不考虑实验条件的效应。</p>
+## 选择被试与实验条件
+
+由于被试数量较多，作为演示，下面将仅使用其中5个被试的数据作为演示。
+
+此外，为保证数据更加“干净”，仅选择单一的percentCoherence 水平（“ 5%”）时的RT数据进行分析，暂时不考虑实验条件的效应。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: rt-five
 # 筛选出特定被试并创建索引
 df_first5 <- df_raw %>%
   dplyr::filter(
@@ -180,20 +179,26 @@ df_first5 <- df_raw %>%
 head(df_first5)
 ```
 
-<p>绘制每个被试在percentCoherence为5%时的反应时间直方图，以查看数据分布。</p><ul><li><p>可以发现，不同被试的反应时间分布存在差异，这可能是由于被试之间的个体差异造成的。</p></li><li><p>更重要的是，反应时的分布并不是正态分布，而是偏斜的。</p></li></ul><p></p><p>为了正确对反应时分布进行建模，我们需要使用非正态分布的分布，或者将反应时求对数后再通过正态分布进行建模。</p><ul><li><p>可以发现，在经过对数转换后，反应时的分布更加接近正态分布。</p></li></ul><p>通过对比这两种反应时间分布，我们可以更好地理解数据的特性。</p>
+## 反应时间的分布与对数转换
+
+绘制每个被试在percentCoherence为5%时的反应时间直方图，以查看数据分布。
+
+- 可以发现，不同被试的反应时间分布存在差异，这可能是由于被试之间的个体差异造成的。
+
+- 更重要的是，反应时的分布并不是正态分布，而是偏斜的。
+
+为了正确对反应时分布进行建模，我们需要使用非正态分布的分布，或者将反应时求对数后再通过正态分布进行建模。
+
+- 可以发现，在经过对数转换后，反应时的分布更加接近正态分布。
+
+通过对比这两种反应时间分布，我们可以更好地理解数据的特性。
+
+## 五名被试的反应时间分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# 设置画布大小
-options(repr.plot.width = 15, repr.plot.height = 6)
-
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "91%"
 # 绘制原始RT的直方图（第一行）
 p_rt <- ggplot2::ggplot(data = df_first5, ggplot2::aes(x = RT)) +
   ggplot2::geom_histogram(
@@ -237,130 +242,141 @@ combined_plot <- p_rt / p_logrt +
 print(combined_plot)
 ```
 
-<p>我们可以使用上节课学习的链接函数（link function）来将反应时数据转换为正态分布。</p><p>公式为：</p><p>$$ \begin{align*} \eta = \log(RT) \\ \eta \sim \mathcal{N}(\mu, \sigma) \\ \end{align*} $$</p><ul><li><p>其中，$ \eta $是反应时的对数，$ \mu $和$ \sigma $是正态分布的均值和标准差。</p></li></ul><p></p>
+## 对数转换与先验分布
 
-注意，由于 RT 经过对数变化后其范围缩小，因此我们对先验进行设置时需要对 $\mu$ 和 $\sigma$ 进行缩放，以保持反应时数据的范围。  
-* 从上图中可以看出，反应时数据经过对数转换后的范围为 [5,10]。  
-* 因此，先验 $\mu$ 可以设置为 $\mu ~$，先验 $\sigma$ 的可以设置为:  
+我们可以使用上节课学习的链接函数（link function）来将反应时数据转换为正态分布。公式为
 
-$$\begin{align*}  
-\mu \sim \mathcal{N}(7.5, 5)  \\  
-\sigma \sim Exp(1)  \\  
-\end{align*}  
-$$  
+$$
+\begin{aligned}
+\eta &= \log(RT) \\
+\eta &\sim \mathrm{N}(\mu, \sigma)
+\end{aligned}
+$$
 
-- **通过 stan 实现**  
-  
-    ```stan  
-    # 定义Stan模型  
-    log_RT_model <- "  
-    data {  
-    int<lower=0> N;          // 样本量  
-    vector[N] logRT;         // 对数转换后的反应时间  
-    }  
+其中，$\eta$ 是反应时的对数，$\mu$ 和 $\sigma$ 是正态分布的均值和标准差。
 
-    parameters {  
-    real mu;                 // 均值参数  
-    real<lower=0> sigma;     // 标准差参数  
-    }  
+注意，由于 RT 经过对数变化后其范围缩小，因此我们对先验进行设置时需要对 $\mu$ 和 $\sigma$ 进行缩放，以保持反应时数据的范围。
 
-    model {  
-    // 先验分布  
-    mu ~ normal(7.5, 5);     // mu的先验：正态分布N(7.5, 5)  
-    sigma ~ exponential(1);  // sigma的先验：指数分布Exp(1)  
-    
-    // 似然函数  
-    logRT ~ normal(mu, sigma);  // 观测值的似然：正态分布N(mu, sigma)  
-    }  
-    "  
-    ```
+* 从上图中可以看出，反应时数据经过对数转换后的范围为 $[5,10]$。
 
-- **通过 brm 实现**  
+- 因此，$\mu$ 和 $\sigma$ 的先验可以设置为
 
-    ```r  
-    # 准备数据  
-    df <- df %>% dplyr::mutate(logRT = log(RT))  
+$$
+\mu \sim \mathrm{N}(7.5, 5), \qquad \sigma \sim \mathrm{Exp}(1)
+$$
 
-    # 拟合brms模型  
-    log_RT_model_brm <- brms::brm(  
-    formula = logRT ~ 1,  # 只包含截距项的公式（~1表示只有截距）  
-    data = df,             # 填入上面的数据  
-    family = gaussian(),  
-    prior = c(  
-        prior(normal(7.5, 5), class = Intercept),  # 截距项mu的先验：N(7.5, 5)  
-        prior(exponential(1), class = sigma)       # 标准差sigma的先验：Exp(1)  
-    ))  
-    ```
+## 通过 Stan 实现
 
-<div style="padding-bottom: 50px;"></div>
+```r
+log_RT_model <- "
+data {
+  int<lower=0> N;          // 样本量
+  vector[N] logRT;         // 对数转换后的反应时间
+}
+parameters {
+  real mu;                 // 均值参数
+  real<lower=0> sigma;     // 标准差参数
+}
+model {
+  // 先验分布
+  mu ~ normal(7.5, 5);     // mu的先验：正态分布N(7.5, 5)
+  sigma ~ exponential(1);  // sigma的先验：指数分布Exp(1)
+  // 似然函数
+  logRT ~ normal(mu, sigma);  // 观测值的似然：正态分布N(mu, sigma)
+}
+"
+```
 
+## 通过 brm 实现
 
-### 数据的层级结构  
+```r
+# 准备数据
+df <- df_first5 %>% dplyr::mutate(logRT = log(RT))
 
-![Image Name](https://cdn.kesci.com/upload/soa517lrnb.jpeg?imageView2/0/w/960/h/960)  
+# 拟合brms模型
+log_RT_model_brm <- brms::brm(
+  formula = logRT ~ 1,  # 只包含截距项的公式（~1表示只有截距）
+  data = df,             # 填入上面的数据
+  family = gaussian(),
+  file = "tmpdata/lec14_log_rt_example",
+  prior = c(
+    brms::prior(normal(7.5, 5), class = Intercept),  # 截距项mu的先验：N(7.5, 5)
+    brms::prior(exponential(1), class = sigma)       # 标准差sigma的先验：Exp(1)
+  )
+)
+```
 
+## 数据的层级结构
 
+![](assets/figs/lec14/soa517lrnb.jpeg){width="940px"}
 
-* $j$来表示被试，$j \in \{1,2, \ldots, 5\}$  
-* $i$来表示被试内部的每一个数据$i \in \{1,2,\ldots,n_j\}$  
-* 每一个被试的数据可以被表示为$Y_{ij}$，表示第$j$个被试的第$i$个试次的反应时间  
+* $j$来表示被试，$j \in \{1,2, \ldots, 5\}$
 
-$$  
-Y := \left((Y_{11}, Y_{21}, \ldots, Y_{n_1,1}), (Y_{12}, Y_{22}, \ldots, Y_{n_2,2}), \ldots, (Y_{1,5}, Y_{2,5}, \ldots, Y_{n_{5},5})\right)  .  
-$$  
+* $i$来表示被试内部的每一个数据$i \in \{1,2,\ldots,n_j\}$
 
-🤔可以想象，如果我们忽略了数据的分组结构，则可能违反模型使用的前提。  
+* 每一个被试的数据可以被表示为$Y_{ij}$，表示第$j$个被试的第$i$个试次的反应时间
 
-* 例如，由于反应来自同一个被试，数据点之间是相互关联的，在对被试的反应时使用回归模型时，需要考虑独立性假设是否被违反。  
+::: {style="font-size: 82%;"}
 
-面对这样的层级数据，我们有三种建模思路(对应三种不同的假设)：  
-- 完全池化(complete pooling)  
-- 非池化(no pooling)  
-- 部分池化(patial pooling)  
+$$
+Y := \left((Y_{11}, Y_{21}, \ldots, Y_{n_1,1}), (Y_{12}, Y_{22}, \ldots, Y_{n_2,2}), \ldots, (Y_{1,5}, Y_{2,5}, \ldots, Y_{n_{5},5})\right)  .
+$$
+:::
 
-## 完全池化(Complete pooling)模型  
+## 面对层级数据的三种建模思路
 
-* 在完全池化模型中，我们忽略个体的分组信息(Site)，认为这些个体直接来自一个更大的总体  
+🤔可以想象，如果我们忽略了数据的分组结构，则可能违反模型使用的前提。
 
-![Image Name](https://cdn.kesci.com/upload/soa54z159w.png?imageView2/0/w/960/h/960)  
+* 例如，由于反应来自同一个被试，数据点之间是相互关联的，在对被试的反应时使用回归模型时，需要考虑独立性假设是否被违反。
 
+面对这样的层级数据，我们有三种建模思路(对应三种不同的假设)：
 
+- 完全池化(complete pooling)
 
-我们可以使用正态模型来建立 complete pooled 模型：  
+- 非池化(no pooling)
 
-$$  
-\begin{split}  
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\  
-\mu    & \sim N(7.5, 5^2) \\  
-\sigma & \sim \text{Exp}(1) \\  
-\end{split}  
-$$  
+- 部分池化(partial pooling)
 
-**global parameters $\theta$**  
+## 完全池化（Complete pooling）模型
 
-* $\mu$为反应时间在**总体**中的均值(global mean)  
+* 在完全池化模型中，我们忽略个体的分组信息(Site)，认为这些个体直接来自一个更大的总体
 
-* $\sigma$为反应时间均值在**总体**中的标准差(global standard deviation)  
+![](assets/figs/lec14/soa54z159w.png){width="890px"}
 
-![Image Name](https://cdn.kesci.com/upload/image/rmcx1f4dlx.png?imageView2/0/w/960/h/960)  
+## 完全池化 · 总体参数
 
-> 下图给出了数据中所有被试（n = 57）反应时间的分布情况，大部分反应时间集中在 1000-3000 毫秒 之间
+我们可以使用正态模型来建立 complete pooled 模型：
+
+$$
+\begin{aligned}
+Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\mu    & \sim N(7.5, 5^2) \\
+\sigma & \sim \text{Exp}(1)
+\end{aligned}
+$$
+
+**global parameters $\theta$**
+
+* $\mu$为反应时间在**总体**中的均值(global mean)
+
+* $\sigma$为反应时间均值在**总体**中的标准差(global standard deviation)
+
+![](assets/figs/lec14/rmcx1f4dlx.png){width="430px"}
+
+## 完全池化 · 反应时间分布
+
+下图给出了所选 5 名被试的反应时间分布。其中，反应时间在 1000–3000 毫秒之间的试次占 `r round(100 * mean(df_first5$RT >= 1000 & df_first5$RT <= 3000), 1)`%。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# 绘制所有被试的反应时间 (RT) 的分布图
+#| fig-width: 10
+#| fig-height: 5
+#| out-width: "63%"
+# 绘制所选被试的反应时间 (RT) 的分布图
 ggplot2::ggplot(data = df_first5, ggplot2::aes(x = RT)) +
   ggplot2::geom_histogram(
     bins = 50,
     color = "black",
-    fill = "skyblue",
+    fill = "skyblue"
   ) +
   papaja::theme_apa() +
   ggplot2::labs(
@@ -370,29 +386,26 @@ ggplot2::ggplot(data = df_first5, ggplot2::aes(x = RT)) +
   )
 ```
 
-### 模型定义及MCMC采样  
+## 完全池化 · 模型定义
 
-$$  
-\begin{split}  
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\  
-\mu    & \sim N(7.5, 5^2) \\  
-\sigma & \sim \text{Exp}(1) \\  
-\end{split}  
-$$  
+$$
+\begin{aligned}
+Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\mu    & \sim N(7.5, 5^2) \\
+\sigma & \sim \text{Exp}(1)
+\end{aligned}
+$$
+
+## 完全池化 · 拟合模型
 
 根据公式使用brms定义模型：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: true
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: fit-complete
+#| results: hide
+#| code-fold: false
 # 准备数据：对RT进行log转换
-df_first5 <- df_first5 %>% 
+df_first5 <- df_first5 %>%
   dplyr::mutate(log_RTs = log(RT))
 
 # 拟合完全池化模型
@@ -402,28 +415,26 @@ complete_pooled_model <- brms::brm(
   family = gaussian(),
   # 可以通过 brms::get_prior()查看所对应的class
   prior = c(
-    prior(normal(7.5, 5), class = Intercept),  # mu的先验：N(7.5, 5)
-    prior(exponential(1), class = sigma)       # sigma的先验：Exp(1)
+    brms::prior(normal(7.5, 5), class = Intercept),  # mu的先验：N(7.5, 5)
+    brms::prior(exponential(1), class = sigma)       # sigma的先验：Exp(1)
   ),
   chains = 4,
   iter = 2000,
   warmup = 1000,
+  silent = 2,
+  refresh = 0,
+  file = "tmpdata/lec14_fit_complete",
   seed = 84735,
   control = list(adapt_delta = 0.95)
 )
 ```
 
-### 查看后验参数估计
+## 完全池化 · 采样轨迹与后验分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| fig-width: 13
+#| fig-height: 6
+#| out-width: "83%"
 # 从 brms 模型中提取后验样本
 posterior_samples <- as.array(complete_pooled_model)
 
@@ -440,44 +451,30 @@ trace_plot <- bayesplot::mcmc_trace(
 dens_plot <- bayesplot::mcmc_dens(
   posterior_samples,
   pars = c("b_Intercept", "sigma"),
-  facet_args = list(nrow = 2, ncol = 1),
+  facet_args = list(nrow = 2, ncol = 1)
 ) +
   ggplot2::labs(title = "Posterior Distributions") +
   papaja::theme_apa()
-
 
 # 显示图形
 trace_plot + dens_plot
 ```
 
+## 完全池化 · 后验参数估计
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: summary-complete
 summary(complete_pooled_model)
 ```
 
-由于RT 已经进行了 log 变换，所以后验均值 mu 的真实值应为 1392。  
+由于 RT 已经进行了 log 变换，使用以下公式换算到原始时间尺度，估计的平均反应时间约为 1392 毫秒。
 
-使用以下公式可以将 mu 转换为 RT 的真实值：  
-$$  
-RT_{mean} = e^{\mu_{mean} + \sigma_{mean}^2/2}  
+$$
+RT_{mean} = e^{\mu_{mean} + \sigma_{mean}^2/2}
 $$
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: rt-mean
 # 定义逆对数转换函数
 inv_log <- function(mu, sigma) {
   exp(mu + (sigma^2) / 2)
@@ -490,74 +487,62 @@ pred_rt <- inv_log(6.95, 0.76)
 cat("The estimated mean of RT is: ", round(pred_rt, 3), "\n")
 ```
 
+## 完全池化 · 对数反应时间的均值
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: log-rt-mean
 # 从brms模型中提取mu的后验均值
 mu_posterior_mean <- brms::fixef(complete_pooled_model)["Intercept", "Estimate"]
 
 # 计算真实log RT的均值
 truth_log_rt_mean <- mean(log(df_first5$RT))
 
-# 打印结果
-cat("The posterior mean of mu is: ", round(mu_posterior_mean, 3), "\n")
-cat("The truth log RT mean is:", round(truth_log_rt_mean, 3), "\n")
+cat("The posterior mean of mu is: ", round(mu_posterior_mean, 3), "\n",
+    "The truth log RT mean is: ", round(truth_log_rt_mean, 3), "\n", sep = "")
 ```
 
-### 后验预测分布  
+## 完全池化 · 后验预测分布
 
-* 画出所有预测值的95%后验预测可信区间  
+* 画出所有预测值的95%后验预测可信区间
 
-* 同时可以观察真实值落在可信区间的情况  
+* 同时可以观察真实值落在可信区间的情况
 
+::: {style="font-size: 72%;"}
 > (在之前的课件中已介绍过可信区间的绘制，主要借助`summary`生成后验预测总结的表格，并判断真实值是否落在可信区间内)
+:::
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| fig-width: 13
+#| fig-height: 5
+#| out-width: "65%"
+set.seed(84735)
 # 进行后验预测检查
 bayesplot::pp_check(complete_pooled_model) +
-papaja::theme_apa()
+  papaja::theme_apa()
 ```
 
+## 完全池化 · 后验预测区间
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ppc-intervals
+#| code-summary: "定义 95% HDI 的计算函数"
 ppc_sum <- function(ppc, data, y = "RT") {
   # 计算每个观测值的后验预测均值
   ppc_mean <- apply(ppc, 2, mean)
-  
+
   # 计算每个观测值的后验预测标准差
   ppc_sd <- apply(ppc, 2, sd)
-  
+
   # 计算每个观测值的95% HDI
   ppc_hdi <- t(apply(ppc, 2, function(x) {
-    hdi_result <- bayestestR::hdi(x, ci = 0.95) 
+    hdi_result <- bayestestR::hdi(x, ci = 0.95)
     # 直接提取 CI_low 和 CI_high 列
     return(c(hdi_result$CI_low, hdi_result$CI_high))
   }))
-  
+
   # 设置HDI矩阵的列名
   colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
-  
+
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
@@ -568,20 +553,15 @@ ppc_sum <- function(ppc, data, y = "RT") {
     obs_id = 1:nrow(data),        # 观测ID
     subject = data[["subject"]]   # 被试ID
   )
-  
+
   return(hdi_sum)
 }
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: predict-complete
+#| code-summary: "生成后验预测并计算区间"
+set.seed(84735)
 # 生成后验预测
 ppc <- brms::posterior_predict(complete_pooled_model)
 
@@ -592,17 +572,10 @@ hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
 head(hdi_sum)
 ```
 
-由于 mean 和 hdi 也是收到对数化影响的, 因此需要对数据进行逆对数转换：
+由于 mean 和 HDI 也受到对数转换的影响， 因此需要对数据进行逆对数转换：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: back-transform
 inv_log_hdi_sum <- function(hdi_sum) {
   # 对均值、HDI下限和上限进行逆对数转换
   df <- dplyr::mutate(
@@ -611,47 +584,46 @@ inv_log_hdi_sum <- function(hdi_sum) {
     Q2.5 = inv_log(Q2.5, sd),   # 转换2.5%分位数（HDI下限）
     Q97.5 = inv_log(Q97.5, sd)  # 转换97.5%分位数（HDI上限）
   )
-  
+
   return(df)
 }
 complete_hdi_sum <- inv_log_hdi_sum(hdi_sum)
 head(complete_hdi_sum)
 ```
 
-由于我们省略了分组信息，假测所有的观测值都来自同一正态分布，因此所有观测值的后验预测均值都是相似的  
-* 纵坐标为反应时的范围  
-* 横坐标代表每个观测值根据不同被试的排序  
+## 完全池化 · 分被试查看预测结果
+
+由于我们省略了分组信息，假设所有的观测值都来自同一正态分布，因此所有观测值的后验预测均值都是相似的
+
+* 纵坐标为反应时的范围
+
+* 横坐标代表每个观测值根据不同被试的排序
+
 * 黑色横线部分表示每个观测值的后验预测均值
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ppc-function
+#| code-summary: "定义后验预测绘图函数"
 # 定义PPC绘图函数
 ppc_plot <- function(hdi_sum, show_plot = TRUE) {
   df <- hdi_sum
-  
+
   # 重置索引，创建obs_id列
   df <- dplyr::mutate(df, obs_id = dplyr::row_number() - 1)
-  
+
   # 确保subject列是因子类型
   df <- dplyr::mutate(df, subject = as.factor(subject))
-  
-  # 选择Seaborn调色板
+
+  # 选择调色板
   n_subjects <- length(unique(df$subject))
   palette <- RColorBrewer::brewer.pal(n = min(8, n_subjects), name = "Set2")
   if (n_subjects > 8) {
     palette <- grDevices::colorRampPalette(palette)(n_subjects)
   }
-  
+
   # 创建颜色映射向量（为每个subject分配一个颜色）
   subject_colors <- stats::setNames(palette, levels(df$subject))
-  
+
   # 映射颜色到新列
   df <- dplyr::mutate(df,
     # 深色：用于散点
@@ -659,48 +631,48 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
     # 浅色：用于HDI区间
     color_light = scales::alpha(subject_colors[as.character(subject)], 0.3)
   )
-  
+
   # 根据是否落在可信区间内分配颜色
   df <- dplyr::mutate(df,
     color_dark = ifelse(
-      (y >= Q2.5) & (y <= Q97.5), 
+      (y >= Q2.5) & (y <= Q97.5),
       color_dark, "#C00000"  # 红色表示超出HDI
     )
   )
-  
+
   # 计算每个被试的中心位置，用于x轴刻度
   subject_centers <- dplyr::group_by(df, subject) %>%
     dplyr::summarise(min_id = min(obs_id), max_id = max(obs_id), center = (min_id + max_id) / 2,
     .groups = "drop"
     )
-  
+
   # 创建ggplot对象
   p <- ggplot2::ggplot(df, ggplot2::aes(x = obs_id)) +
-    
-    # 绘制94%可信区间
+
+    # 绘制95%可信区间
     ggplot2::geom_linerange(
       ggplot2::aes(ymin = Q2.5, ymax = Q97.5),
-      color = df$color_light, alpha = 0.1, size = 3, show.legend = FALSE
+      color = df$color_light, alpha = 0.1, linewidth = 3, show.legend = FALSE
     ) +
-    
+
     # 各被试散点图数据
     ggplot2::geom_point(
       ggplot2::aes(y = y), color = df$color_dark, alpha = 0.8, size = 3
     ) +
-    
+
     # 绘制后验预测均值（使用横线标记）
     ggplot2::geom_point(
       ggplot2::aes(y = mean), shape = "_", color = "black", alpha = 0.7,
       size = 5, show.legend = FALSE
     ) +
-    
+
     # 设置x轴刻度（按被试分组
     ggplot2::scale_x_continuous(
       breaks = subject_centers$center,
       labels = subject_centers$subject,
       expand = ggplot2::expansion(add = c(0.5, 0.5))
     ) +
-    
+
     # 设置图形标题和标签
     ggplot2::labs(
       title = "Posterior Predictive Check (PPC) by Subject",
@@ -708,15 +680,15 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
       y = "Reaction Time (ms)"
     ) +
     papaja::theme_apa() +
-    
+
     # 添加图例文本
     ggplot2::annotate(
       "text",
       x = Inf, y = Inf,
-      label = "Outside HDI: Red points\n94% HDI: Light lines\nPosterior mean: Black dashes",
+      label = "Outside HDI: Red points\n95% HDI: Light lines\nPosterior mean: Black dashes",
       hjust = 1.1, vjust = 1.1, size = 3.5
     )
-  
+
   # 显示图形或返回ggplot对象
   if (show_plot) {
     print(p)
@@ -727,36 +699,32 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 }
 ```
 
+## 完全池化 · 后验预测图
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| code-summary: "绘制完全池化模型的预测结果"
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "92%"
 ppc_plot(hdi_sum=complete_hdi_sum)
 ```
 
-## No pooling 非池化模型  
+## 非池化（No pooling）模型
 
-在complete pooled模型中，我们忽略了数据来自不同的被试这一事实  
+在complete pooled模型中，我们忽略了数据来自不同的被试这一事实
 
-现在我们考虑另外一种情况，我们**假设五个被试分别来自不同的分布，对五个被试进行不同的分析**  
-* 注意：我们假定，每个被试的数据之间完全没有关联，不同被试之间彼此独立。  
-* 从统计上讲，假定各被试之间的参数(例如均值$\mu$)没有关系，或者说是完全异质。  
+现在我们考虑另外一种情况，我们**假设五个被试分别来自不同的分布，对五个被试进行不同的分析**
 
+* 注意：我们假定，每个被试的数据之间完全没有关联，不同被试之间彼此独立。
+
+* 从统计上讲，假定各被试之间的参数(例如均值$\mu$)没有关系，或者说是完全异质。
+
+## 非池化 · 各被试的反应时间分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "92%"
 # 将subject转换为因子型
 df_first5_processed <- dplyr::mutate(
   df_first5,
@@ -776,7 +744,7 @@ boxplot_plot <- ggplot2::ggplot(df_first5_processed, ggplot2::aes(x = subject, y
 
 # 创建右侧核密度估计图：显示每个被试的反应时间密度分布
 kde_plot <- ggplot2::ggplot(df_first5_processed, ggplot2::aes(x = RT, color = subject)) +
-  ggplot2::geom_density(alpha = 0.5, common_norm = FALSE) +
+  ggplot2::geom_density(alpha = 0.5) +
   ggplot2::scale_color_brewer(palette = "Set2") +
   ggplot2::scale_fill_brewer(palette = "Set2") +
   ggplot2::labs(
@@ -790,86 +758,80 @@ kde_plot <- ggplot2::ggplot(df_first5_processed, ggplot2::aes(x = RT, color = su
 boxplot_plot + kde_plot
 ```
 
-### Group-specific parameters  
+## 组别特定参数（Group-specific parameters）
 
-* 在完全池化模型中，我们使用了正态分布的参数来自总体层面；  
+* 在完全池化模型中，我们使用了正态分布的参数来自总体层面；
 
-* 在非池化模型中，我们认为正态分布的参数在组与组之间是不同的(group-specific) ---- 可以认为每个被试的数据对应一个独立的正态分布模型  
+* 在非池化模型中，我们认为正态分布的参数在组与组之间是不同的(group-specific) ---- 可以认为每个被试的数据对应一个独立的正态分布模型
 
-![Image Name](https://cdn.kesci.com/upload/soa6opcohm.png?imageView2/0/w/960/h/960)  
+![](assets/figs/lec14/soa6opcohm.png){width="1000px"}
 
-1. 使用 $\mu_j$ 来表示每个被试的反应时间均值  
+## 非池化 · 各被试的均值和标准差
 
-    * 不同被试的$\mu_j$不同  
+1. 使用 $\mu_j$ 来表示每个被试的反应时间均值
 
-    * 同一被试内的trial服从以 $\mu_j$ 为均值的正态分布模型  
+    * 不同被试的$\mu_j$不同
 
-3. 同样，使用 $\sigma_j$ 来表示每个被试内部每个trial的反应时间的变异性  
+    * 同一被试内的trial服从以 $\mu_j$ 为均值的正态分布模型
 
-    * 和 $\mu_j$ 类似，不同被试的 $\sigma_j$ 不同  
-    * 同一被试内的个体服从以 $\sigma_j$ 为标准差的正态分布模型  
+2. 同样，使用 $\sigma_j$ 来表示每个被试内部每个trial的反应时间的变异性
 
-则对于被试 $j$ 内的每个trial来说，反应时间满足：  
-$$  
-Y_{ij} | \mu_j, \sigma \sim N(\mu_j, \sigma_j^2) \\  
+    * 和 $\mu_j$ 类似，不同被试的 $\sigma_j$ 不同
+    * 同一被试内的个体服从以 $\sigma_j$ 为标准差的正态分布模型
 
-\mu_j  \sim N(7.5, 5^2) \\  
+## 非池化 · 反应时间模型
 
-\sigma_j \sim \text{Exp}(1) \\  
-$$  
-![Image Name](https://cdn.kesci.com/upload/soa6opcohm.png?imageView2/0/w/960/h/960)
+则对于被试 $j$ 内的每个trial来说，反应时间满足：
 
-### 模型定义及MCMC采样  
+$$
+\begin{aligned}
+Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(7.5, 5^2) \\
+\sigma_j &\sim \mathrm{Exp}(1)
+\end{aligned}
+$$
 
-根据公式定义模型：  
+![](assets/figs/lec14/soa6opcohm.png){width="1000px"}
 
-$$  
-Y_{ij} | \mu_j, \sigma \sim N(\mu_j, \sigma_j^2) \\  
+## 非池化 · 模型定义
 
-\mu_j  \sim N(7.5, 5^2) \\  
+根据公式定义模型：
 
-\sigma_j \sim \text{Exp}(1) \\  
-$$  
+$$
+\begin{aligned}
+Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(7.5, 5^2) \\
+\sigma_j &\sim \mathrm{Exp}(1)
+\end{aligned}
+$$
 
-- 考虑到数据有5个被试，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。  
+- 考虑到数据有5个被试，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-prior_structure <- get_prior(
-  formula = bf(
+#| label: priors-no-pool
+df_first5 <- dplyr::mutate(df_first5, subject = as.factor(subject))
+
+prior_structure <- brms::get_prior(
+  formula = brms::bf(
     log(RT) ~ 0 + subject,   # 均值模型：每个subject独立截距（mu）
     sigma ~ 0 + subject      # 标准差模型：每个subject独立标准差（sigma）
-  ), 
-  sigma ~ 0 + subject,
+  ),
   data = df_first5,
   family = gaussian()
 )
 print(prior_structure)
 ```
 
-```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: true
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-df_first5 <- df_first5 %>% 
-  dplyr::mutate(subject = as.factor(subject))
+## 非池化 · MCMC 采样
 
+```{r}
+#| label: fit-no-pool
+#| results: hide
+#| code-fold: false
 # 定义非池化模型
-no_pooled_model <- brm(
+no_pooled_model <- brms::brm(
   # log(RT)作为响应变量，每个subject有自己的截距
-  formula = bf(
+  formula = brms::bf(
     log(RT) ~ 0 + subject,
     sigma ~ 0 + subject
   ),
@@ -879,26 +841,20 @@ no_pooled_model <- brm(
   chains = 4,
   iter = 2000,
   warmup = 1000,
+  silent = 2,
+  refresh = 0,
+  file = "tmpdata/lec14_fit_no_pool",
   seed = 84735,
   control = list(adapt_delta = 0.95)
 )
 ```
 
-### 查看后验参数估计  
-
-- 可以发现，对于每个被试，均有不同的参数值 (包括 $\mu$ 和 $\sigma$)
+## 非池化 · 采样轨迹与后验分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 18)
-
+#| fig-width: 15
+#| fig-height: 10
+#| out-width: "60%"
 # 从 brms 模型中提取后验样本
 posterior_samples <- as.array(no_pooled_model)
 
@@ -924,54 +880,41 @@ trace_plot <- bayesplot::mcmc_trace(
 dens_plot <- bayesplot::mcmc_dens(
   posterior_samples,
   pars = target_pars,
-  facet_args = list(nrow = 6, ncol = 1),
+  facet_args = list(nrow = 6, ncol = 1)
 ) +
   ggplot2::labs(title = "Posterior Distributions") +
   papaja::theme_apa()
-
 
 # 显示图形
 trace_plot + dens_plot
 ```
 
+## 非池化 · 后验参数估计
+
+- 可以发现，对于每个被试，均有不同的参数值 (包括 $\mu$ 和 $\sigma$)
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: summary-no-pool
 summary(no_pooled_model)
 ```
 
-### 后验预测分布
+## 非池化 · 后验预测分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 6)
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "90%"
+set.seed(84735)
 
-bayesplot::pp_check(no_pooled_model) + 
-papaja::theme_apa()
+bayesplot::pp_check(no_pooled_model) +
+  papaja::theme_apa()
 ```
 
+## 非池化 · 后验预测区间
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: predict-no-pool
+set.seed(84735)
 # 生成后验预测
 ppc <- brms::posterior_predict(no_pooled_model)
 
@@ -982,131 +925,137 @@ no_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
 head(no_hdi_sum)
 ```
 
-进行对数转换：
+进行逆对数转换：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-no_hdi_sum <- inv_log_hdi_sum(no_hdi_sum)
+#| label: transform-no-pool
+no_hdi_sum_inv <- inv_log_hdi_sum(no_hdi_sum)
+head(no_hdi_sum_inv)
 ```
 
-### 非池化模型的缺点  
+## 非池化模型的缺点
 
-可以看到在非池化模型中，每个组的均值与方差都是不同的，非池化模型充分考虑了每个组内部的情况，然而，这种模型的缺点可能包括：  
+可以看到在非池化模型中，每个组的均值与方差都是不同的，非池化模型充分考虑了每个组内部的情况，然而，这种模型的缺点可能包括：
 
-1. 在小样本数据上，非池化模型存在过拟合的风险；  
+1. 在小样本数据上，非池化模型存在过拟合的风险；
 
 2. 非池化模型假设每个组都属于不同的分布，因此其得出的结果难以用来预测新组别的情况。
 
+## 非池化 · 后验预测图
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-ppc_plot(hdi_sum=no_hdi_sum)
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "92%"
+ppc_plot(hdi_sum=no_hdi_sum_inv)
 ```
 
-<h2>Partial pooling</h2><ul><li><p>完全池化模型仅考虑了trial之间的差异，没有考虑被试之间的差异。</p></li><li><p>非池化模型考虑了被试的差异，但是容易受到不同被试内部极端数据的影响，忽视了不同被试做同一任务时可能存在的关系。</p></li></ul><p></p><p><strong>部分池化 (Partial pooling)</strong>方法，是构建分层模型的关键。</p><ul><li><p>它假设，不同被试 (layer2) 来自于一个关于被试的总体 (Population)，被试形式的分布提供了对于组间变异(between variability)的解释。</p></li><li><p>此外，不同trial的反应时 (layer1) 又来自于不同被试 (layer2) ，每个被试内部的trial数形成的分布提供了对于组内变异(within variability)的解释。</p></li></ul><p></p><img src="https://cdn.kesci.com/upload/sooknhowtp.png?imageView2/0/w/960/h/960" alt="Image Name"><p></p>
+## 从非池化到部分池化
 
-### 模型定义及MCMC采样  
+- 完全池化模型仅考虑了trial之间的差异，没有考虑被试之间的差异。
 
-层级模型的数学形式：  
+- 非池化模型考虑了被试的差异，但是容易受到不同被试内部极端数据的影响，忽视了不同被试做同一任务时可能存在的关系。
 
-$$  
-\begin{array}{rll}  
-\text{priors:} \;\; \;\; \;\; \;\; \mu  & \sim N(7.5, 5^2) & \\  
-\sigma_y & \sim \text{Exp}(1)    & \\  
-\sigma_\mu & \sim \text{Exp}(1)    & \\  
-\mu_j | \mu, \sigma_\mu \stackrel{ind}{\sim} N(\mu, \sigma_\mu^2) \hspace{0.13in} & \text{(Layer2：被试水平)} \\  
-\text{likelihood:} \;\; \;\; Y_{ij} | \mu_j, \sigma_y \sim N(\mu_j, \sigma_y^2) \hspace{0.05in} & \text{(Layer1：试次水平)} \\  
-\end{array}  
-$$  
+## 部分池化（Partial pooling）模型
 
-* $\mu_j$表示：第 $j$ 个被试的反应时间均值  
+**部分池化 (Partial pooling)**方法，是构建分层模型的关键。
 
-* $\sigma_\mu$表示：第 $j$ 个被试的反应时间标准差  
+- 它假设，不同被试 (layer2) 来自于一个关于被试的总体 (Population)，被试形式的分布提供了对于组间变异(between variability)的解释。
 
+- 此外，不同trial的反应时 (layer1) 又来自于不同被试 (layer2) ，每个被试内部的trial数形成的分布提供了对于组内变异(within variability)的解释。
 
-- 相对于非池化模型。部分池化模型的关键在于定义，被试参数在总体上的变异  
-- 其次，是相似于非池化模型，trial数的反应时间分布在被试上的变异 
+![](assets/figs/lec14/sooknhowtp.png){width="920px"}
+
+## 部分池化 · 层级模型的数学形式
+
+$$
+\begin{aligned}
+\text{priors:}\quad \mu &\sim \mathrm{N}(7.5, 5^2) \\
+\sigma_y &\sim \mathrm{Exp}(1) \\
+\sigma_\mu &\sim \mathrm{Exp}(1) \\
+\mu_j \mid \mu, \sigma_\mu &\stackrel{\mathrm{ind}}{\sim} \mathrm{N}(\mu, \sigma_\mu^2) && \text{(Layer 2：被试水平)} \\
+\text{likelihood:}\quad Y_{ij} \mid \mu_j, \sigma_y &\sim \mathrm{N}(\mu_j, \sigma_y^2) && \text{(Layer 1：试次水平)}
+\end{aligned}
+$$
+
+* $\mu_j$表示：第 $j$ 个被试的反应时间均值
+
+* $\sigma_\mu$表示：第 $j$ 个被试的反应时间标准差
+
+- 相对于非池化模型。部分池化模型的关键在于定义，被试参数在总体上的变异
+
+- 其次，是相似于非池化模型，trial数的反应时间分布在被试上的变异
+
+## 部分池化 · 两种模型公式
 
 在brm中我们可以通过两种形式构建模型：
-- 无全局截距的部分池化模型，其模型公式为 `log(RT) ~ 0 + (1|subject)`
-- 有全局截距的部分池化模型，其模型公式为 `log(RT) ~ 1 + (1|subject)`
-  
-其中：
-- **`0`** 代表显式移除模型的固定效应全局截距项，此时模型直接为每个被试估计独立的随机截距$\alpha_j$（服从正态分布$\alpha_j \sim \mathcal{N}(\mu_\alpha, \sigma_\alpha^2)$），数学形式为：
-  $$\log(RT)_{ij} = \alpha_j + \epsilon_{ij}$$
-- **`1`** 代表显式包含固定效应的全局截距项（这也是brms/lme4的默认行为，即使仅写`~ (1|subject)`也会自动加入），此时模型先估计所有被试的平均截距$\alpha$（全局固定截距），再为每个被试估计偏离该均值的随机偏差$\zeta_j$（服从正态分布$\zeta_j \sim \mathcal{N}(0, \sigma_\alpha^2)$），数学形式为：
-  $$\log(RT)_{ij} = \alpha + \zeta_j + \epsilon_{ij}$$
 
+- 无全局截距的部分池化模型，其模型公式为 `log(RT) ~ 0 + (1|subject)`
+
+- 有全局截距的部分池化模型，其模型公式为 `log(RT) ~ 1 + (1|subject)`
+
+::: {style="font-size: 80%;"}
+其中：
+
+- **`0`** 代表显式移除模型的固定效应全局截距项，此时模型直接为每个被试估计独立的随机截距$\alpha_j$（服从正态分布$\alpha_j \sim \mathrm{N}(\mu_\alpha, \sigma_\alpha^2)$），数学形式为：
+  $$\log(RT)_{ij} = \alpha_j + \epsilon_{ij}$$
+
+- **`1`** 代表显式包含固定效应的全局截距项（这也是brms/lme4的默认行为，即使仅写`~ (1|subject)`也会自动加入），此时模型先估计所有被试的平均截距$\alpha$（全局固定截距），再为每个被试估计偏离该均值的随机偏差$\zeta_j$（服从正态分布$\zeta_j \sim \mathrm{N}(0, \sigma_\alpha^2)$），数学形式为：
+  $$\log(RT)_{ij} = \alpha + \zeta_j + \epsilon_{ij}$$
+:::
+
+## 部分池化 · 参数估计
 
 从参数估计结果来看：
+
 - 无全局截距模型的固定效应部分为空，随机效应的条件模式直接是各被试的绝对截距；
+
 - 有全局截距模型会输出全局截距的估计值，随机效应的条件模式是各被试与均值的偏离值，且被试的实际截距为“全局截距 + 偏离值”之和。
 
-*注意：* 第一种写法下，随机效应的分布均值\(\mu_\alpha\)会被估计，而不是固定为 0。两种写法的本质区别仅在于参数化方式（重新参数化），模型的拟合效果（如对数似然、WAIC）完全相同
+*注意：* 第一种写法下，随机效应的分布均值$\mu_\alpha$会被估计，而不是固定为 0。两种写法的本质区别仅在于参数化方式（重新参数化），模型的拟合效果（如对数似然、WAIC）完全相同
+
+## 部分池化 · MCMC 采样
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# 为方便大家直观看到不同被试的结果，我们在次采用无全局截距的形式
+#| label: fit-partial
+#| results: hide
+#| code-fold: false
+# 为方便大家直观看到不同被试的结果，我们在此采用无全局截距的形式
 partial_pooled_model <- brms::brm(
-  log(RT) ~ 0 + (1|subject), 
+  log(RT) ~ 0 + (1|subject),
   data = df_first5,
   family = gaussian(),
   iter = 5000,
   warmup = 1000,
   chains = 4,
   cores = 4,
+  silent = 2,
+  refresh = 0,
+  file = "tmpdata/lec14_fit_partial",
   seed = 84735,
   control = list(adapt_delta = 0.95)  # 提高采样稳定性
 )
 ```
 
-### 查看后验参数估计  
+## 部分池化 · 后验参数估计
 
-可以发现，  
-- 不同被试的反应时间具有一致性，组内变异较小（较小的标准差）。  
+可以发现，
+
+- 不同被试的反应时间具有一致性，组内变异较小（较小的标准差）。
+
 - 被试均值存在显著差异，表明被试间的反应时间差异显著。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: summary-partial
 summary(partial_pooled_model)
 ```
 
+## 部分池化 · 被试均值与超参数
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: partial-estimates
+#| results: hold
+#| code-summary: "提取被试均值和超参数"
 subject_mu <- brms::ranef(partial_pooled_model)$subject[, , "Intercept"]
 
 hyperparams <- brms::VarCorr(partial_pooled_model)
@@ -1118,30 +1067,19 @@ print(hyperparams)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# post_samples <- brms::posterior_samples(partial_pooled_model)
+#| label: partial-names
+#| code-summary: "查看完整参数名"
+post_samples <- posterior::as_draws_df(partial_pooled_model)
 # # 查看完整参数名
-# print(colnames(post_samples))
+print(colnames(post_samples))
 ```
 
-```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 18)
+## 部分池化 · 采样轨迹与后验分布
 
+```{r}
+#| fig-width: 15
+#| fig-height: 10
+#| out-width: "60%"
 # 从 brms 模型中提取后验样本
 posterior_samples <- as.array(partial_pooled_model)
 
@@ -1175,35 +1113,26 @@ dens_plot <- bayesplot::mcmc_dens(
 trace_plot + dens_plot
 ```
 
-### 后验预测分布  
+## 部分池化 · 后验预测分布
 
 * 可以看到相比于非池化模型，在层级模型中不同组的后验预测可信区间的长度、后验预测均值都更为接近
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 6)
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "75%"
+set.seed(84735)
 bayesplot::pp_check(partial_pooled_model) +
-papaja::theme_apa()
+  papaja::theme_apa()
 ```
 
-同样进行对数转换：
+## 部分池化 · 分被试查看预测结果
+
+同样进行逆对数转换：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| code-summary: "生成预测并转换回反应时间"
+set.seed(84735)
 ppc <- brms::posterior_predict(partial_pooled_model)
 partial_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
 partial_hdi_sum <- inv_log_hdi_sum(partial_hdi_sum)
@@ -1212,28 +1141,19 @@ partial_hdi_sum <- inv_log_hdi_sum(partial_hdi_sum)
 可视化预测结果：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| code-summary: "绘制部分池化模型的预测结果"
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "68%"
 ppc_plot(hdi_sum=partial_hdi_sum)
 ```
 
-```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 15)
+## 三种模型的后验预测对比
 
+```{r}
+#| fig-width: 16
+#| fig-height: 12
+#| out-width: "54%"
 p1 <- ppc_plot(hdi_sum = complete_hdi_sum, show_plot = FALSE) +
   ggplot2::ggtitle("Complete pooling model") +
   papaja::theme_apa()
@@ -1242,7 +1162,6 @@ p2 <- ppc_plot(hdi_sum = partial_hdi_sum, show_plot = FALSE) +
   ggplot2::ggtitle("Partial pooling model") +
   papaja::theme_apa()
 
-
 p3 <- ppc_plot(hdi_sum = no_hdi_sum, show_plot = FALSE) +
   ggplot2::ggtitle("No pooling model") +
   papaja::theme_apa()
@@ -1250,81 +1169,82 @@ p3 <- ppc_plot(hdi_sum = no_hdi_sum, show_plot = FALSE) +
 p1 / p2 / p3
 ```
 
-## Within- vs between-group variability  
+## Within- vs between-group variability
 
-* 在完全池化模型中，变异性的来源只有一种，即个体观测值 $Y$ 在总体中的变异  ($\sigma$)  
-* 在非池化模型中，变异来源分散在不同被试中，即个体观测值在不同被试中的变异 ($\sigma_j$)  
+* 在完全池化模型中，变异性的来源只有一种，即个体观测值 $Y$ 在总体中的变异  ($\sigma$)
 
-在部分池化模型中，我们可以把个体观测值$Y$的变异来源分解成两个部分：  
-* 组内变异 $\sigma_y^2$  
-* 组间变异 $\sigma_{\mu}^2$  
+* 在非池化模型中，变异来源分散在不同被试中，即个体观测值在不同被试中的变异 ($\sigma_j$)
 
-$$  
-\text{Var}(Y_{ij}) = \sigma_y^2 + \sigma_{\mu}^2  
-$$  
+在部分池化模型中，我们可以把个体观测值$Y$的变异来源分解成两个部分：
 
-<div align="center">  
-  <img src="https://cdn.kesci.com/upload/sopzqb1xl1.png?imageView2/0/w/960/h/960" alt="Image">  
-</div>
+* 组内变异 $\sigma_y^2$
 
-类似于单因素方差分析  
+* 组间变异 $\sigma_{\mu}^2$
 
-$$  
-\begin{split}  
-\frac{\sigma^2_y}{\sigma^2_\mu + \sigma^2_y}  
-& = \text{ $\text{Var}(Y_{ij})$ 可以被组内方差解释的部分} \\  
-\frac{\sigma^2_\mu}{\sigma^2_\mu + \sigma^2_y}  
-& = \text{$\text{Var}(Y_{ij})$ 可以被组间方差解释的部分} \\  
-\end{split}  
-$$  
+$$
+\text{Var}(Y_{ij}) = \sigma_y^2 + \sigma_{\mu}^2
+$$
 
+![](assets/figs/lec14/sopzqb1xl1.png){width="780px"}
 
-* 组间方差远大于组内方差($\sigma_\mu > \sigma_y$)，那么组间方差可以解释大部分观测值的变异  
+## 组内与组间方差的占比
+
+类似于单因素方差分析
+
+$$
+\begin{aligned}
+\frac{\sigma^2_y}{\sigma^2_\mu + \sigma^2_y}
+&= \mathrm{Var}(Y_{ij})\ \text{可以被组内方差解释的部分} \\
+\frac{\sigma^2_\mu}{\sigma^2_\mu + \sigma^2_y}
+&= \mathrm{Var}(Y_{ij})\ \text{可以被组间方差解释的部分}
+\end{aligned}
+$$
+
+* 组间方差远大于组内方差($\sigma_\mu > \sigma_y$)，那么组间方差可以解释大部分观测值的变异
+
 * 组间方差远小于组内方差($\sigma_\mu < \sigma_y$)，那么组与组之间的区别就不是很明显
 
+* 此外，若组间方差远大于组内方差，则可以说明组内的变异性很小，组内分数高度相关
 
-* 此外，若组间方差远大于组内方差，则可以说明组内的变异性很小，组内分数高度相关  
+$$
+\text{Cor}(Y_{ij}, Y_{kj}) = \frac{\sigma^2_\mu}{\sigma^2_\mu + \sigma^2_y}
+$$
 
-$$  
-\text{Cor}(Y_{ij}, Y_{kj}) = \frac{\sigma^2_\mu}{\sigma^2_\mu + \sigma^2_y}  
-$$  
+## 组间变异与组内相关
 
-* 下图展示了三种组间方差与组内方差的分布情况(横轴为方差的大小，蓝色为组间方差，黑色为组内方差)  
+* 下图展示了三种组间方差与组内方差的分布情况(横轴为方差的大小，蓝色为组间方差，黑色为组内方差)
 
+![](assets/figs/lec14/s5k6q39qp6.png){width="850px"}
 
-![Image Name](https://cdn.kesci.com/upload/s5k6q39qp6.png?imageView2/0/w/700)  
+- 组别越独特，$\sigma_{\mu}$ 相对越大，每**组内的相关性就越大**。
 
+- 图 (a) 中，组间变异是组内变异的4倍，此时组内相关性为 0.8，接近于 1。
 
-- 组别越独特，$\sigma_{\mu}$ 相对越大，每**组内的相关性就越大**。  
-- 图 (a) 中，组间变异是组内变异的4倍，此时组内相关性为 0.8，接近于 1。  
 - 图 (c) 中，组间变异是组内变异的1/4倍，组内相关性为 0.2，接近 0。
 
-我们可以先总结后验参数估计的情况，并计算组间组内变异和相关性  
+## Shrinkage & the bias-variance trade-off
 
-进行对数转换：
+从下图和表格中可以发现，三个模型的关系：
 
-## Shrinkage & the bias-variance trade-off  
+* 部分池化模型的超参数 ($\mu_{\mathrm{hyper}}$)的后验分布接近完全池化模型估计的参数 ($\mu$)
 
-从下图和表格中可以发现，三个模型的关系：  
-* 部分池化模型的超参数 (hyper_mu)的后验分布接近完全池化模型估计的参数 (mu)  
-* 部分池化模型中对被试参数的估计 (mu[?]) 的后验分布接近非池化模型估计的参数 (mu[?])  
-* 对于目前的被试来说，相比于非池化模型，部分池化模型中的参数 (mu[?]) 更加靠近完全池化模型，这就是**分层模型的收缩 (shrinkage) 现象**。  
+* 部分池化模型中对被试参数的估计 ($\mu_j$) 的后验分布接近非池化模型估计的参数 ($\mu_j$)
+
+* 对于目前的被试来说，相比于非池化模型，部分池化模型中的参数 ($\mu_j$) 更加靠近完全池化模型，这就是**分层模型的收缩 (shrinkage) 现象**。
+
+我们可以先总结后验参数估计的情况，并计算组间组内变异和相关性。
+
+进行逆对数转换：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: parameter-summary
+#| code-summary: "定义参数汇总与转换函数"
 # 定义转换函数
-inv_log_hdi_sum <- function(posterior_stats) {
+exp_stats <- function(posterior_stats) {
   posterior_stats %>%
     dplyr::mutate(
       # 对所有数值列进行指数转换（逆对数）
-      dplyr::across(where(is.numeric), exp)
+      dplyr::across(tidyselect::where(is.numeric), exp)
     )
 }
 
@@ -1340,27 +1260,37 @@ summarise_param <- function(data) {
 }
 ```
 
+## 三种模型的后验参数汇总
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: compare-estimates
+#| code-summary: "汇总三个模型的后验参数"
+# 提取各模型的后验样本，保留被试编号
+complete_draws <- data.frame(value = brms::fixef(complete_pooled_model, summary = FALSE)[, "Intercept"])
+partial_draws <- brms::ranef(partial_pooled_model, summary = FALSE)$subject[, , "Intercept"]
+partial_draws <- data.frame(
+  subject_idx = rep(colnames(partial_draws), each = nrow(partial_draws)),
+  value = as.vector(partial_draws)
+)
+hyper_draws <- data.frame(
+  value = as.matrix(partial_pooled_model, variable = "sd_subject__Intercept")[, 1]
+)
+no_draws <- brms::fixef(no_pooled_model, summary = FALSE)
+no_draws <- no_draws[, grepl("^subject[0-9]+$", colnames(no_draws)), drop = FALSE]
+no_draws <- data.frame(
+  subject = rep(sub("^subject", "", colnames(no_draws)), each = nrow(no_draws)),
+  value = as.vector(no_draws)
+)
+
 # 提取模型参数
-# ========== 完全池化模型========== 
-complete_stats <- complete_pooled_model %>%
-  # 提取截距（mu）
-  tidybayes::spread_draws(Intercept) %>%  
-  dplyr::rename(value = Intercept) %>%
+# ========== 完全池化模型==========
+complete_stats <- complete_draws %>%
   dplyr::mutate(
     param_type = "mu",
     subject = "All subjects"
   ) %>%
   summarise_param() %>%  # 通用统计函数
-  inv_log_hdi_sum() %>%  # 逆对数转换
+  exp_stats() %>%  # 逆对数转换
   dplyr::mutate(
     source = "Complete pool",
     param_type = "mu",
@@ -1369,31 +1299,27 @@ complete_stats <- complete_pooled_model %>%
 
 # ========== 部分池化模型 ==========
 # 提取被试水平mu参数
-partial_mu_stats <- partial_pooled_model %>%
-  tidybayes::spread_draws(r_subject[subject_idx, Intercept]) %>%
-  dplyr::rename(value = r_subject) %>%
+partial_mu_stats <- partial_draws %>%
   dplyr::mutate(
     param_type = "mu",
     subject = paste0("Subject_", subject_idx)
   ) %>%
   dplyr::group_by(subject) %>%
-  summarise_param() %>% 
-  inv_log_hdi_sum() %>%
+  summarise_param() %>%
+  exp_stats() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu"
   )
 
 # 提取超参数sd_subject__Intercept
-partial_hyper_stats <- partial_pooled_model %>%
-  tidybayes::spread_draws(sd_subject__Intercept) %>%
-  dplyr::rename(value = sd_subject__Intercept) %>%
+partial_hyper_stats <- hyper_draws %>%
   dplyr::mutate(
     param_type = "sd_subject__Intercept",  # 标记参数类型
     subject = "All subjects"  # 超参数属于全局（All subjects）
   ) %>%
   summarise_param() %>%
-  inv_log_hdi_sum() %>%
+  exp_stats() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu",
@@ -1404,16 +1330,10 @@ partial_hyper_stats <- partial_pooled_model %>%
 partial_stats <- dplyr::bind_rows(partial_mu_stats, partial_hyper_stats)
 
 # ========== 无池化模型 ==========
-no_stats <- no_pooled_model %>%
-  tidybayes::gather_draws(`b_subject[0-9]+`, regex = TRUE) %>%
-  dplyr::mutate(
-    value = .value,
-    param_type = "mu",
-    subject = gsub("b_subject", "", .variable)
-  ) %>%
+no_stats <- no_draws %>%
   dplyr::group_by(subject) %>%
   summarise_param() %>%  # 通用统计函数
-  inv_log_hdi_sum() %>%
+  exp_stats() %>%
   dplyr::mutate(
     source = "No pool",
     param_type = "mu"
@@ -1428,18 +1348,14 @@ df_compare <- dplyr::bind_rows(
     mean, sd, q5, q95
   )
 
-print(df_compare)
+knitr::kable(df_compare, digits = 2, row.names = FALSE)
 ```
 
+## 三种模型的后验均值与区间
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: compare-intervals
+#| code-summary: "计算后验均值和区间"
 # 提取模型参数
 summarise_mu <- function(data) {
   data %>%
@@ -1451,9 +1367,8 @@ summarise_mu <- function(data) {
 }
 
 # 提取完全池化模型
-complete_mu <- complete_pooled_model %>%
-  tidybayes::spread_draws(Intercept) %>%
-  dplyr::rename(mu = Intercept) %>%
+complete_mu <- complete_draws %>%
+  dplyr::rename(mu = value) %>%
   summarise_mu() %>%
   dplyr::mutate(
     subject = "All subjects",
@@ -1461,28 +1376,25 @@ complete_mu <- complete_pooled_model %>%
   )
 
 # 提取部分池化模型
-partial_mu <- partial_pooled_model %>%
-  tidybayes::spread_draws(r_subject[subject_idx, Intercept]) %>%
-  dplyr::rename(mu = r_subject) %>%
+partial_mu <- partial_draws %>%
+  dplyr::rename(mu = value) %>%
   dplyr::mutate(subject = paste0("Subject_", subject_idx)) %>%
   dplyr::group_by(subject) %>%
   summarise_mu() %>%
   dplyr::mutate(model = "Partial Pooling")
 
-partial_hyper <- partial_pooled_model %>%
-  tidybayes::spread_draws(sd_subject__Intercept) %>%
-  dplyr::rename(mu = sd_subject__Intercept) %>%
+partial_hyper <- hyper_draws %>%
+  dplyr::rename(mu = value) %>%
   summarise_mu() %>%
   dplyr::mutate(
     subject = "hyper_mu",
-    model = "Partial Pooling",
+    model = "Partial Pooling"
   )
 
 # 提取无池化模型
-no_mu <- no_pooled_model %>%
-  tidybayes::gather_draws(`b_subject[0-9]+`, regex = TRUE) %>%
-  dplyr::mutate(subject = paste0("Subject_", gsub("b_subject", "", .variable))) %>%  # 统一被试名称格式
-  dplyr::rename(mu = .value) %>%
+no_mu <- no_draws %>%
+  dplyr::mutate(subject = paste0("Subject_", subject)) %>%
+  dplyr::rename(mu = value) %>%
   dplyr::group_by(subject) %>%
   summarise_mu() %>%
   dplyr::mutate(model = "No Pooling")
@@ -1492,90 +1404,91 @@ all_subjects <- c(partial_mu$subject, "All subjects", "hyper_mu") %>% unique()  
 all_mu <- dplyr::bind_rows(partial_mu, partial_hyper, no_mu, complete_mu) %>%
   dplyr::mutate(subject = factor(subject, levels = all_subjects))  # 统一被试顺序
 
-all_mu
+knitr::kable(all_mu, digits = 3, row.names = FALSE)
 ```
 
+## 三种模型的参数比较
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "93%"
 #  计算最大索引（即被试数量）
-max_index <- all_mu %>% 
-  dplyr::filter(model != "Complete Pooling") %>% 
-  dplyr::pull(subject) %>% 
-  unique() %>% 
+max_index <- all_mu %>%
+  dplyr::filter(model != "Complete Pooling") %>%
+  dplyr::pull(subject) %>%
+  unique() %>%
   length()
 
 # --------------------------
 # 绘制森林图
 # --------------------------
-options(repr.plot.width = 15, repr.plot.height = 6)
-plot_forest_ggplot <- function(data, title, max_index) { 
+plot_forest_ggplot <- function(data, title, max_index) {
   data <- data %>%
     dplyr::arrange(subject) %>%  # 按统一的被试顺序排列
     dplyr::mutate(index = dplyr::row_number())
   ggplot2::ggplot(data, ggplot2::aes(y = index, x = mean, xmin = lower, xmax = upper)) +
     ggplot2::geom_point(size = 3, color = "#0686b9") +
-    ggplot2::geom_errorbarh(height = 0.2, color = "#0686b9") +
+    ggplot2::geom_errorbar(orientation = "y", width = 0.2, color = "#0686b9") +
     ggplot2::geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
     ggplot2::scale_y_continuous(
       name = "", breaks = data$index, labels = data$subject, expand = c(0.02, 0.02),
       limits = c(0.5, max_index + 0.5)  # 强制y轴范围和前两个图一致，增加0.5的边距使点居中
     ) +
     ggplot2::scale_x_continuous(
-      name = "mu", limits = c(3, 13), breaks = seq(3, 13, by = 1)
+      name = expression(mu), limits = c(3, 13), breaks = seq(3, 13, by = 1)
     ) +
     ggplot2::labs(title = title) +
     papaja::theme_apa()
 }
 
-p1 <- all_mu %>% 
-  dplyr::filter(model == "Partial Pooling") %>% 
-  plot_forest_ggplot("Partial Pooling", max_index) 
+p1 <- all_mu %>%
+  dplyr::filter(model == "Partial Pooling") %>%
+  plot_forest_ggplot("Partial Pooling", max_index)
 
-p2 <- all_mu %>% 
-  dplyr::filter(model == "No Pooling") %>% 
+p2 <- all_mu %>%
+  dplyr::filter(model == "No Pooling") %>%
   plot_forest_ggplot("No Pooling", max_index)
 
-p3 <- all_mu %>% 
-  dplyr::filter(model == "Complete Pooling") %>% 
+p3 <- all_mu %>%
+  dplyr::filter(model == "Complete Pooling") %>%
   plot_forest_ggplot("Complete Pooling", max_index)
 
 p1 + p2 + p3
 ```
 
-* 在完全池化模型中，对于每一个被试来说，后验估计均值都是相同的，在弱先验的情况下，后验估计均值约等于所有观测值的平均值  
-$$  
-\overline{y}_{\text{global}} = \frac{1}{n}\sum_{\text{all } i,j }y_{ij}  
-$$  
+## 完全池化与非池化的后验均值
 
-* 在非池化模型中，对于每一个被试来说，其后验估计均值的估计只来自该组内部，在弱先验的情况下，后验估计均值约等于该组内所有观测值的平均值  
-$$  
-\overline{y}_j = \frac{1}{n_j}\sum_{i=1}^{n_j} y_{ij}  
-$$  
+* 在完全池化模型中，对于每一个被试来说，后验估计均值都是相同的，在弱先验的情况下，后验估计均值约等于所有观测值的平均值
 
-* 在层级模型中，后验估计均值则是在完全池化和非池化模型中找到一个平衡，组间(group-specific)参数有可能更倾向完全池化模型，也有可能更倾向于非池化模型，这种现象被称为shrinkage  
-> 当使用弱信息先验时，分层模型的后验平均预测结果（大致）是完全池化模型和非池化模型预测结果的加权平均  
-$$  
-\frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j  
-$$  
+$$
+\overline{y}_{\text{global}} = \frac{1}{n}\sum_{\text{all } i,j }y_{ij}
+$$
+
+* 在非池化模型中，对于每一个被试来说，其后验估计均值的估计只来自该组内部，在弱先验的情况下，后验估计均值约等于该组内所有观测值的平均值
+
+$$
+\overline{y}_j = \frac{1}{n_j}\sum_{i=1}^{n_j} y_{ij}
+$$
+
+## 层级模型中的收缩
+
+* 在层级模型中，后验估计均值则是在完全池化和非池化模型中找到一个平衡，组间(group-specific)参数有可能更倾向完全池化模型，也有可能更倾向于非池化模型，这种现象被称为shrinkage
+
+> 当使用弱信息先验时，分层模型的后验平均预测结果（大致）是完全池化模型和非池化模型预测结果的加权平均
+
+$$
+\frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j
+$$
+
+## 三种模型的后验预测均值
 
 * 我们可以分别绘制出每个观测值对应的后验预测均值，并观察这些后验预测均值在不同的模型之间发生了什么变化
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "81%"
 # 检查并转换subject列类型
 complete_hdi_sum <- complete_hdi_sum %>%
   dplyr::mutate(subject = as.factor(subject))  # 转换为因子型
@@ -1590,7 +1503,7 @@ df_first5 <- df_first5 %>%
   dplyr::mutate(subject = as.factor(subject))
 
 # 合并三个模型的后验预测数据
-combined_data <- bind_rows(
+combined_data <- dplyr::bind_rows(
   complete_hdi_sum %>% dplyr::mutate(model = "Complete pooling"),
   no_hdi_sum %>% dplyr::mutate(model = "No pooling"),
   partial_hdi_sum %>% dplyr::mutate(model = "Partial pooling")
@@ -1599,7 +1512,7 @@ combined_data <- bind_rows(
 # 计算每个被试的数据量和x轴刻度位置
 count_per_subject <- df_first5 %>%
   dplyr::group_by(subject) %>%
-  dplyr::summarise(count = n())
+  dplyr::summarise(count = dplyr::n())
 
 cumulative_count <- cumsum(count_per_subject$count)
 xtick <- cumulative_count - count_per_subject$count / 2
@@ -1624,45 +1537,44 @@ ggplot2::ggplot(combined_data, aes(x = obs_id, y = mean, color = model)) +
   papaja::theme_apa()
 ```
 
-收缩是指在分层模型中，特定群体的局部趋势(各被试的估计结果)被拉向或收缩向全局趋势(所有数据的整体趋势)的现象。  
+## 收缩的大小
 
-$$  
-\frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j  
-$$  
+收缩是指在分层模型中，特定群体的局部趋势(各被试的估计结果)被拉向或收缩向全局趋势(所有数据的整体趋势)的现象。
 
-* 收缩的大小 (即完全池化模型均值和非池化模型均值的权重)，取决于被试的数量 $n_j$ 以及 组内和组间变异性（$\sigma_y$和 $\sigma_μ$）的比。  
-* 当被试的数量越少时，缩减率会增加。即我们越来越依赖全局趋势来了解一个组别很少 (可能意味着不可靠)的结果。  
-* 当组别内的变异性$\sigma_y$与组别间的变异性 $\sigma_μ$ 相比较大时，缩减会增加。即当各被试之间的差异很小时，我们会更依赖于用全局趋势来理解其中一个被试的数据。  
+$$
+\frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j
+$$
 
-层次模型在完全池化和无池化之间取得了平衡，优势在于：  
+* 收缩的大小 (即完全池化模型均值和非池化模型均值的权重)，取决于被试的数量 $n_j$ 以及 组内和组间变异性（$\sigma_y$和 $\sigma_{\mu}$）的比。
 
-1. 将对不同群体(被试)的观察结果推广到更广泛的总体中  
-2. 在了解任何单个群体时，借用所有其他群体的信息  
+* 当被试的数量越少时，缩减率会增加。即我们越来越依赖全局趋势来了解一个组别很少 (可能意味着不可靠)的结果。
 
-这也导致了它的缺点：  
+* 当组别内的变异性$\sigma_y$与组别间的变异性 $\sigma_{\mu}$ 相比较大时，缩减会增加。即当各被试之间的差异很小时，我们会更依赖于用全局趋势来理解其中一个被试的数据。
+
+## 偏差与方差的权衡（Bias-variance trade-off）
+
+层次模型在完全池化和无池化之间取得了平衡，优势在于：
+
+1. 将对不同群体(被试)的观察结果推广到更广泛的总体中
+
+2. 在了解任何单个群体时，借用所有其他群体的信息
+
+这也导致了它的缺点：
+
 * 如果被试数量少，并且组内变异大，那么我们对于总体和不同组别(被试)的估计都可能存在偏差
 
-**bias-variance trade-off 偏差-方差权衡**  
+|               | 完全池化                       | 非池化                                 | 部分池化               |
+| ------------- | ------------------------------ | -------------------------------------- | ---------------------- |
+| 特点          | 仅考虑总体的变异，模型过于简单 | 仅考虑各组别的差异，结果难以推广到总体 | 同时考虑组间和组内变异 |
+| 偏差-方差权衡 | 有较高的偏差和较低的方差       | 较低的偏差和较高的方差                 | 更为平衡               |
 
-
-|               | 完全池化                       | 非池化                                 | 部分池化               |  
-| ------------- | ------------------------------ | -------------------------------------- | ---------------------- |  
-| 特点          | 仅考虑总体的变异，模型过于简单 | 仅考虑各组别的差异，结果难以推广到总体 | 同时考虑组间和组内变异 |  
-| 偏差-方差权衡 | 有较高的偏差和较低的方差       | 较低的偏差和较高的方差                 | 更为平衡               |  
-
-## 模型评估  
+## 模型评估
 
 在第十一课中，通过示例介绍了 MAE的计算方法。本节课中也将通过MAE指标对三个不同的模型进行评估，以比较它们的表现。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: mae-function
+#| code-summary: "定义误差计算函数"
 calculate_mae <- function(hdi_sum, obs = "y", pred = "mean") {
   observed_data <- hdi_sum[[obs]]
   posterior_predictive <- hdi_sum[[pred]]
@@ -1672,44 +1584,32 @@ calculate_mae <- function(hdi_sum, obs = "y", pred = "mean") {
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-comolete_mae <- calculate_mae(complete_hdi_sum)
+#| label: compare-mae
+#| code-summary: "比较三个模型的误差"
+complete_mae <- calculate_mae(complete_hdi_sum)
 no_mae <- calculate_mae(no_hdi_sum)
 partial_mae <- calculate_mae(partial_hdi_sum)
 
 # 比较结果
 mae_comparison <- data.frame(
   model = c("Complete Model", "No Model", "Partial Model"),
-  mae = c(comolete_mae, no_mae, partial_mae)
+  mae = c(complete_mae, no_mae, partial_mae)
 )
 
+best_model <- c("完全池化", "非池化", "部分池化")[which.min(mae_comparison$mae)]
 print(mae_comparison)
 ```
 
-根据MAE值的结果可以看出，部分池化模型的MAE值约为 381.43 ，是三种模型中误差最小的。  
+根据MAE值的结果可以看出，部分池化模型的MAE值约为 `r round(partial_mae, 2)`。
 
-这表明部分池化模型的表现优于其他两种模型。  
+在这次比较中，`r best_model`模型的误差最小。
 
-## 预测新组的数据  
+## 预测新组的数据
 
-* 我们可以根据当前的层级模型对新组别的数据进行预测，如被试 31727。  
+* 我们可以根据当前的层级模型对新组别的数据进行预测，如被试 31727。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: new-subject
 # 选择被试为"31727"且percentCoherence为5的数据
 new_data <- df_raw %>%
   dplyr::filter(subject == 31727 & percentCoherence == 5)
@@ -1724,17 +1624,13 @@ new_data <- new_data %>%
 head(new_data)
 ```
 
+## 新被试的后验预测
+
 进行预测时，我们将使用新数据 new_data
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: true
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: fit-new-subject
+#| results: hold
 # 拟合brms模型
 partial_pooled_pred <- brms::brm(
   formula = log(RT) ~ 0 + (1 | subject),  # 1|subject表示随机截距，对应new_mu
@@ -1742,14 +1638,17 @@ partial_pooled_pred <- brms::brm(
   chains = 4,
   iter = 5000,
   warmup = 1000,
-  seed = 84735,
+  silent = 2,
+  refresh = 0,
+  file = "tmpdata/lec14_fit_new_subject",
+  seed = 84735
 )
 
 # 进行后验预测（基于拟合的模型）
+set.seed(84735)
 pred_trace <- brms::posterior_predict(
   partial_pooled_pred,
-  newdata = new_data,
-  seed = 84735
+  newdata = new_data
 )
 
 # 查看后验预测结果
@@ -1758,114 +1657,67 @@ dim(pred_trace)  # 查看维度
 head(pred_trace[, 1:5])  # 查看前5个观测值的前几个后验预测样本
 ```
 
+## 新被试的后验预测分布
+
 对预测数据进行转换并进行可视化：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-inv_log_hdi_sum <- function(hdi_sum) {
-  # 对均值、HDI下限和上限进行逆对数转换
-  df <- dplyr::mutate(
-    hdi_sum,
-    mean = inv_log(mean, sd),  # 转换均值
-    Q2.5 = inv_log(Q2.5, sd),   # 转换2.5%分位数（HDI下限）
-    Q97.5 = inv_log(Q97.5, sd)  # 转换97.5%分位数（HDI上限）
-  )
-  
-  return(df)
-}
-
-ppc <- brms::posterior_predict(partial_pooled_pred)
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "86%"
+ppc <- pred_trace
 pred_hdi_sum = ppc_sum(ppc,data=new_data,y = "RT")
 pred_hdi_sum = inv_log_hdi_sum(pred_hdi_sum)
 ppc_plot(pred_hdi_sum)
 ```
 
-## 开放式练习  
+## 开放式练习
 
-在本次的练习中，层级数据表现为来自多个站点（Site）的自我控制分数，你可以选择完善完全池化、非池化、部分池化模型的练习代码，推荐选择使用brm构建分层模型，并思考分层模型带来的收缩效应 (shrinkake)。  
+在本次的练习中，层级数据表现为来自多个站点（Site）的自我控制分数，你可以选择完善完全池化、非池化、部分池化模型的练习代码，推荐选择使用brm构建分层模型，并思考分层模型带来的收缩效应 (shrinkage)。
 
-🔔 针对brm构建分层模型的提示：  
-- 使用部分池化中的第一种公式构建分层模型时，提示：可使用`"scontrol ~ 0 + (1|Site)"`构建模型。  
+🔔 针对brm构建分层模型的提示：
 
-> * 数据来源: Hu, C.-P. et al. (2018). Raw data from the Human Penguin Project. Open Science Framework. https://doi.org/10.17605/OSF.IO/H52D3   
+- 使用部分池化中的第一种公式构建分层模型时，提示：可使用`"scontrol ~ 0 + (1|Site)"`构建模型。
+
+::: {style="font-size: 64%;"}
+> * 数据来源: Hu, C.-P. et al. (2018). Raw data from the Human Penguin Project. Open Science Framework. <https://doi.org/10.17605/OSF.IO/H52D3>
 > * 自我控制量表来源：Tangney, J. P., Baumeister, R. F. & Boone, A. L. High self-control predicts good adjustment, less pathology, better grades, and interpersonal success. J. Pers. 72, 271–324 (2004).
+:::
+
+## 练习 · 导入多站点自我控制数据
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-# 安装和加载包
-options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))
-if (!requireNamespace('pacman', quietly = TRUE)) {
-    install.packages('pacman')
-}
-pacman::p_load("tidyverse","ggplot2", "dplyr","gridExtra","patchwork","papaja", "bayesplot",
-               "rstan","bridgesampling", 'logspline', "easystats", "brms", "RColorBrewer", "bayestestR") 
-options(warn = -1)  # 抑制警告
-```
-
-```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: true
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: site-data
 # 导入数据
 df_raw <- read.csv('data/Data_Sum_HPP_Multi_Site_Share.csv')
 
 df_raw[1:5, c("Site","scontrol")] # 显示前5行的数据
 ```
 
-### 数据可视化  
+## 练习 · 数据可视化
 
-将所有站点的自我控制分数进行可视化，可以发现：  
+将所有站点的自我控制分数进行可视化，可以发现：
 
-* 有的组存在较多极端值  
+* 有的组存在较多极端值
 
 * 组与组之间的均值不同
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-options(repr.plot.width = 15, repr.plot.height = 6)
+#| fig-width: 15
+#| fig-height: 6
+#| out-width: "64%"
 plot <- ggplot2::ggplot(data = df_raw, aes(x = Site, y = scontrol, fill = Site)) +
   ggplot2::geom_boxplot() +
-  ggplot2::theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5)) +  # 旋转x轴标签
-  papaja::theme_apa() 
-# 显示图形
+  papaja::theme_apa() +
+  ggplot2::theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+                 legend.position = "none")
 print(plot)
 ```
 
+## 练习 · 选择五个站点
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: true
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: five-sites
 # 选取5个站点
 first5_site <- c('Southampton', 'METU', 'Kassel', 'Tsinghua', 'Oslo')
 df_first5 <- df_raw %>%
@@ -1874,8 +1726,8 @@ df_first5 <- df_raw %>%
 # 为site生成索引
 df_first5 <- df_first5 %>%
   dplyr::mutate(
-    site_idx = as.integer(factor(Site, levels = first5_site)) - 1, 
-    obs_id = dplyr::row_number() - 1  
+    site_idx = as.integer(factor(Site, levels = first5_site)) - 1,
+    obs_id = dplyr::row_number() - 1
   )
 
 # 设置索引，方便之后调用数据
@@ -1889,31 +1741,23 @@ df_first5 <- df_first5 %>%
 head(df_first5, 10)
 ```
 
-## 完全池化模型  
-### 模型定义及MCMC采样  
+## 练习 · 完全池化模型的定义及 MCMC 采样
 
-$$  
-\begin{split}  
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\  
-\mu    & \sim N(0, 50^2) \\  
-\sigma & \sim \text{Exp}(1) \\  
-\end{split}  
-$$  
+$$
+\begin{aligned}
+Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\mu    & \sim N(0, 50^2) \\
+\sigma & \sim \text{Exp}(1)
+\end{aligned}
+$$
 
 根据公式使用 brm 定义模型：
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-fit-complete
+#| eval: false
+#| code-summary: "填写完全池化模型公式"
+# 提示：对...中的内容进行修改
 
 # 拟合完全池化模型，也可以尝试自定义先验~
 complete_pooled_model <- brms::brm(
@@ -1924,89 +1768,72 @@ complete_pooled_model <- brms::brm(
   chains = 4,
   iter = 2000,
   warmup = 1000,
+  file = "tmpdata/lec14_ex_fit_complete",
   seed = 84735,
   control = list(adapt_delta = 0.95)
 )
 ```
 
+## 练习 · 完全池化模型的后验参数估计
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ex-summary-complete
+#| code-fold: false
+#| eval: false
 # 查看采样结果
 summary(...) # 填入拟合的模型
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ex-trace-complete
+#| code-fold: false
+#| eval: false
 posterior_samples <- as.array(...) # 填入拟合的模型
 
 bayesplot::mcmc_trace(
   posterior_samples,  # 后验样本数组
-  pars = c("Intercept", "sigma"),  # 要绘制的参数
+  pars = c("b_Intercept", "sigma"),  # 要绘制的参数
   facet_args = list(nrow = 2, ncol = 1)
 ) +
   ggplot2::labs(title = "Trace Plots") +
   papaja::theme_apa()
 ```
 
+## 练习 · 完全池化模型的后验预测分布
+
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ex-check-complete
+#| code-fold: false
+#| eval: false
 # 进行后验预测
 bayesplot::pp_check(...) + # 填入拟合的模型
-papaja::theme_apa()
+  papaja::theme_apa()
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：直接运行即可
-#---------------------------------------------------
+#| label: ex-hdi
+#| eval: false
+#| code-summary: "计算后验预测的 95% HDI"
+# 提示：直接运行即可
 
 # 定义函数，计算 95%hdi
 ppc_sum <- function(ppc, data, y = "scontrol") {
   # 计算每个观测值的后验预测均值
   ppc_mean <- apply(ppc, 2, mean)
-  
+
   # 计算每个观测值的后验预测标准差
   ppc_sd <- apply(ppc, 2, sd)
-  
+
   # 计算每个观测值的95% HDI
   ppc_hdi <- t(apply(ppc, 2, function(x) {
     hdi_result <- bayestestR::hdi(x, ci = 0.95)
     # 直接提取 CI_low 和 CI_high 列
     return(c(hdi_result$CI_low, hdi_result$CI_high))
   }))
-  
+
   # 设置HDI矩阵的列名
   colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
-  
+
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
@@ -2017,7 +1844,7 @@ ppc_sum <- function(ppc, data, y = "scontrol") {
     obs_id = 1:nrow(data),        # 观测ID
     Site = data[["Site"]]   # 站点ID
   )
-  
+
   return(hdi_sum)
 }
 
@@ -2033,35 +1860,28 @@ head(hdi_sum)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：直接运行即可
-#---------------------------------------------------
+#| label: ex-ppc-function
+#| eval: false
+#| code-summary: "定义站点预测绘图函数"
+# 提示：直接运行即可
 
 # 定义PPC绘图函数
 ppc_plot <- function(hdi_sum, show_plot = TRUE) {
   df <- hdi_sum
-  
+
   # 重置索引，创建obs_id列
   df <- dplyr::mutate(df, obs_id = dplyr::row_number() - 1)
-  
-  # 选择Seaborn调色板
+
+  # 选择调色板
   n_site <- length(unique(df$Site))
   palette <- RColorBrewer::brewer.pal(n = min(8, n_site), name = "Set2")
   if (n_site > 8) {
     palette <- grDevices::colorRampPalette(palette)(n_site)
   }
-  
+
   # 创建颜色映射向量（为每个site分配一个颜色）
   site_colors <- stats::setNames(palette, levels(df$Site))
-  
+
   # 映射颜色到新列
   df <- dplyr::mutate(df,
     # 深色：用于散点
@@ -2069,64 +1889,64 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
     # 浅色：用于HDI区间
     color_light = scales::alpha(site_colors[as.character(Site)], 0.3)
   )
-  
+
   # 根据是否落在可信区间内分配颜色
   df <- dplyr::mutate(df,
     color_dark = ifelse(
-      (y >= Q2.5) & (y <= Q97.5), 
+      (y >= Q2.5) & (y <= Q97.5),
       color_dark, "#C00000"  # 红色表示超出HDI
     )
   )
-  
-  # 计算每个被试的中心位置，用于x轴刻度
+
+  # 计算每个站点的中心位置，用于x轴刻度
   subject_centers <- dplyr::group_by(df, Site) %>%
     dplyr::summarise(min_id = min(obs_id), max_id = max(obs_id), center = (min_id + max_id) / 2,
     .groups = "drop"
     )
-  
+
   # 创建ggplot对象
   p <- ggplot2::ggplot(df, ggplot2::aes(x = obs_id)) +
-    
-    # 绘制94%可信区间
+
+    # 绘制95%可信区间
     ggplot2::geom_linerange(
       ggplot2::aes(ymin = Q2.5, ymax = Q97.5),
-      color = df$color_light, alpha = 0.1, size = 3, show.legend = FALSE
+      color = df$color_light, alpha = 0.1, linewidth = 3, show.legend = FALSE
     ) +
-    
+
     # 各被试散点图数据
     ggplot2::geom_point(
       ggplot2::aes(y = y), color = df$color_dark, alpha = 0.8, size = 3
     ) +
-    
+
     # 绘制后验预测均值（使用横线标记）
     ggplot2::geom_point(
       ggplot2::aes(y = mean), shape = "_", color = "black", alpha = 0.7,
       size = 5, show.legend = FALSE
     ) +
-    
+
     # 设置x轴刻度（按站点分组）
     ggplot2::scale_x_continuous(
       breaks = subject_centers$center,
       labels = subject_centers$Site,
       expand = ggplot2::expansion(add = c(0.5, 0.5))
     ) +
-    
+
     # 设置图形标题和标签
     ggplot2::labs(
       title = "Posterior Predictive Check (PPC) by Site",
       x = "Site",
-      y = "Reaction Time (ms)"
+      y = "Self-control score"
     ) +
     papaja::theme_apa() +
-    
+
     # 添加图例文本
     ggplot2::annotate(
       "text",
       x = Inf, y = Inf,
-      label = "Outside HDI: Red points\n94% HDI: Light lines\nPosterior mean: Black dashes",
+      label = "Outside HDI: Red points\n95% HDI: Light lines\nPosterior mean: Black dashes",
       hjust = 1.1, vjust = 1.1, size = 3.5
     )
-  
+
   # 显示图形或返回ggplot对象
   if (show_plot) {
     print(p)
@@ -2137,136 +1957,121 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 }
 ```
 
-由于我们省略了分组信息，假测所有的观测值都来自同一正态分布，因此所有观测值的后验预测均值都是相似的  
-* 纵坐标为自我控制分数的范围  
-* 横坐标代表每个观测值的排序  
+## 练习 · 完全池化模型的预测图
+
+由于我们省略了分组信息，假设所有的观测值都来自同一正态分布，因此所有观测值的后验预测均值都是相似的
+
+* 纵坐标为自我控制分数的范围
+
+* 横坐标代表每个观测值的排序
+
 * 横线部分表示每个观测值的后验预测均值
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-ppc-complete
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
 ppc_plot(hdi_sum=...)
 ```
 
-## No pooling 非池化模型  
+## 练习 · 非池化（No pooling）模型
 
-在complete pooled模型中，我们忽略了数据来自不同的站点这一事实  
+在complete pooled模型中，我们忽略了数据来自不同的站点这一事实
 
-现在我们考虑另外一种情况，我们**假设五个站点分别来自不同的分布，对五个站点进行不同的分析**  
-* 注意：我们假定，各被试数据之间完全没有关联，不同站点之间彼此独立。  
-* 从统计上讲，假定各站点之间的参数(例如均值$\mu$)没有关系，或者说是完全异质。  
+现在我们考虑另外一种情况，我们**假设五个站点分别来自不同的分布，对五个站点进行不同的分析**
 
-### Group-specific parameters  
+* 注意：我们假定，各被试数据之间完全没有关联，不同站点之间彼此独立。
 
-* 在完全池化模型中，我们使用了正态分布的参数来自总体层面；  
+* 从统计上讲，假定各站点之间的参数(例如均值$\mu$)没有关系，或者说是完全异质。
 
-* 在非池化模型中，我们认为正态分布的参数在组与组之间是不同的(group-specific) ---- 可以认为么个站点的数据对应一个独立的正态分布模型  
+## 练习 · 组别特定参数（Group-specific parameters）
 
-![Image Name](https://cdn.kesci.com/upload/s5eh3sji4k.png?imageView2/0/w/960/h/960)  
+* 在完全池化模型中，我们使用了正态分布的参数来自总体层面；
 
-1. 使用 $\mu_j$ 来表示每个站点的自我控制分数均值  
+* 在非池化模型中，我们认为正态分布的参数在组与组之间是不同的(group-specific) ---- 可以认为每个站点的数据对应一个独立的正态分布模型
 
-    * 不同站点的$\mu_j$不同  
+![](assets/figs/lec14/s5eh3sji4k.png){width="1050px"}
 
-    * 同一站点内的个体服从以 $\mu_j$ 为均值的正态分布模型  
+## 练习 · 各站点的均值和标准差
 
-3. 同样，使用 $\sigma_j$ 来表示每个站点内部自我控制分数的变异性  
+1. 使用 $\mu_j$ 来表示每个站点的自我控制分数均值
 
-    * 和 $\mu_j$ 类似，不同站点的 $\sigma_j$ 不同  
-    * 同一站点内的个体服从以 $\sigma_j$ 为标准差的正态分布模型  
+    * 不同站点的$\mu_j$不同
 
-则对于站点 $j$ 内的个体来说，自我控制分数满足：  
-$$  
-Y_{ij} | \mu_j, \sigma \sim N(\mu_j, \sigma_j^2) \\  
+    * 同一站点内的个体服从以 $\mu_j$ 为均值的正态分布模型
 
-\mu_j  \sim N(0, 50^2) \\  
+2. 同样，使用 $\sigma_j$ 来表示每个站点内部自我控制分数的变异性
 
-\sigma_j \sim \text{Exp}(1) \\  
-$$  
+    * 和 $\mu_j$ 类似，不同站点的 $\sigma_j$ 不同
+    * 同一站点内的个体服从以 $\sigma_j$ 为标准差的正态分布模型
 
-![Image Name](https://cdn.kesci.com/upload/s5eh3sji4k.png?imageView2/0/w/960/h/960)  
+## 练习 · 非池化模型中的自我控制分数
 
-### 模型定义及MCMC采样  
+则对于站点 $j$ 内的个体来说，自我控制分数满足：
 
-根据公式定义模型：  
+$$
+\begin{aligned}
+Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(0, 50^2) \\
+\sigma_j &\sim \mathrm{Exp}(1)
+\end{aligned}
+$$
 
-$$  
-Y_{ij} | \mu_j, \sigma \sim N(\mu_j, \sigma_j^2) \\  
+![](assets/figs/lec14/s5eh3sji4k.png){width="1050px"}
 
-\mu_j  \sim N(0, 50^2) \\  
+## 练习 · 非池化模型的定义及 MCMC 采样
 
-\sigma_j \sim \text{Exp}(1) \\  
-$$  
+根据公式定义模型：
 
-- 考虑到数据有5个站点，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。  
+$$
+\begin{aligned}
+Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(0, 50^2) \\
+\sigma_j &\sim \mathrm{Exp}(1)
+\end{aligned}
+$$
+
+- 考虑到数据有5个站点，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-fit-no-pool
+#| eval: false
+#| code-summary: "填写非池化模型公式与数据"
+# 提示：对...中的内容进行修改
 
-no_pooled_model <- brm(
+no_pooled_model <- brms::brm(
   formula = ...,
   data = ...,
   family = gaussian(),
-  # 为使模型收敛，此处j建议不自定义先验
+  # 为使模型收敛，此处建议不自定义先验
   iter = 2000,
   warmup = 1000,
   chains = 4,
   cores = 4,
+  file = "tmpdata/lec14_ex_fit_no_pool",
   seed = 84735,
   control = list(adapt_delta = 0.95)
 )
 ```
 
-### 查看后验参数估计  
+## 练习 · 非池化模型的后验参数估计
 
 - 可以发现，对于每个站点，均有不同的参数值 (包括 $\mu$ 和 $\sigma$)
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ex-summary-no-pool
+#| code-fold: false
+#| eval: false
 summary(no_pooled_model)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
-
-options(repr.plot.width = 15, repr.plot.height = 20)
+#| label: ex-trace-no-pool
+#| eval: false
+#| code-summary: "绘制三个站点的采样轨迹"
+# 提示：对...中的内容进行修改
 
 # 从 brms 模型中提取后验样本
 posterior_samples <- as.array(...)
@@ -2290,36 +2095,22 @@ bayesplot::mcmc_trace(
   papaja::theme_apa()
 ```
 
-### 后验预测分布
+## 练习 · 非池化模型的后验预测分布
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
-
-options(repr.plot.width = 15, repr.plot.height = 8)
+#| label: ex-check-no-pool
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
 bayesplot::pp_check(no_pooled_model) +
-papaja::theme_apa()
+  papaja::theme_apa()
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
+#| label: ex-predict-no-pool
+#| code-fold: false
+#| eval: false
 # 生成后验预测
 ppc <- brms::posterior_predict(...)
 
@@ -2331,83 +2122,75 @@ head(no_hdi_sum)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-ppc-no-pool
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
 ppc_plot(hdi_sum=...)
 ```
 
-## 部分池化模型  
+## 练习 · 部分池化模型
 
-层级模型的数学形式：  
+层级模型的数学形式：
 
-$$  
-\begin{array}{lrl}  
-\text{Layer 1:} \hspace{0.5in} Y_{ij} | \mu_j, \sigma_y \sim N(\mu_j, \sigma_y^2) \hspace{0.05in} \text{根据站点均值生成个体数据}\\  
+$$
+\begin{aligned}
+\text{Layer 1:}\quad &Y_{ij} \mid \mu_j, \sigma_y \sim \mathrm{N}(\mu_j, \sigma_y^2) && \text{根据站点均值生成个体数据}\\
+\text{Layer 2:}\quad &\mu_j \mid \mu, \sigma_\mu \stackrel{\mathrm{ind}}{\sim} \mathrm{N}(\mu, \sigma_\mu^2) && \text{生成不同站点的均值}\\
+\text{Layer 3:}\quad &\mu,\sigma_y,\sigma_\mu && \text{超参数}\\
+&\mu \sim \mathrm{N}(40, 20^2) \\
+&\sigma_y \sim \mathrm{Exp}(1) && \text{自我控制分数在组内的变异性} \\
+&\sigma_\mu \sim \mathrm{Exp}(1) && \text{均值在组间的变异性}
+\end{aligned}
+$$
 
-\text{Layer 2:} \hspace{0.5in} \mu_j | \mu, \sigma_\mu \stackrel{ind}{\sim} N(\mu, \sigma_\mu^2) \hspace{0.13in} \text{生成不同站点的均值}\\  
+## 练习 · 部分池化模型的三个层次
 
-\text{Layer 3:}  \hspace{0.5in}\mu,\sigma_y,\sigma_\mu \hspace{0.85in}{超参数}\\  
-\hspace{1in}\mu \sim N(40, 20^2) \\  
-\hspace{1in}\sigma_y \sim \text{Exp}(1) \text{自我控制分数在组内的变异性} \\  
-\hspace{1in} \sigma_\mu \sim \text{Exp}(1) \text{均值在组间的变异性} \\  
-\end{array}  
-$$  
+::: {style="font-size: 85%;"}
+1. 在最上层：
+    * 使用$\mu$来表示总体的$Y$(global average)，即总体而言，自我控制分数的均值
+    * 使用$\sigma_\mu$来表示组与组之间在$Y$均值上的变异性
+    * 使用$\sigma_y$来表示每个组内部$Y$的变异性(这里我们假设每个组内部的变异性相同)
 
+2. 在第二层：
+    * 使用$\mu_j$来表示每个组$Y$的均值，而$\mu_j$服从$N(\mu, \sigma_\mu^2)$，这两个参数是从上一层得到的
 
-1. 在最上层：  
-    * 使用$\mu$来表示总体的$Y$(global average)，即总体而言，自我控制分数的均值  
-    * 使用$\sigma_\mu$来表示组与组之间在$Y$均值上的变异性  
-    * 使用$\sigma_y$来表示每个组内部$Y$的变异性(这里我们假设每个组内部的变异性相同)  
-2. 在第二层：  
-    * 使用$\mu_j$来表示每个组$Y$的均值，而$\mu_j$服从$N(\mu, \sigma_\mu^2)$，这两个参数是从上一层得到的  
-3. 在第三层：  
-    * 使用$Y_{ij}$来表示组内每个个体的$Y$，而$Y_{ij}$服从$N(\mu_j, \sigma_y^2)$，这两个参数是从上一层得到的  
+3. 在第三层：
+    * 使用$Y_{ij}$来表示组内每个个体的$Y$，而$Y_{ij}$服从$N(\mu_j, \sigma_y^2)$，这两个参数是从上一层得到的
+:::
 
-![Image Name](https://cdn.kesci.com/upload/s5enwlkkz8.png?imageView2/0/w/500/h/500)  
+![](assets/figs/lec14/s5enwlkkz8.png){width="620px"}
 
-### 模型定义及MCMC采样  
+## 练习 · 部分池化模型的定义
 
-根据公式定义模型：  
+根据公式定义模型：
 
-$$  
-\begin{array}{lrl}  
-\text{Layer 1:} \hspace{0.5in} Y_{ij} | \mu_j, \sigma_y \sim N(\mu_j, \sigma_y^2) \hspace{0.05in} \text{根据站点均值生成个体数据}\\  
+::: {style="font-size: 85%;"}
 
-\text{Layer 2:} \hspace{0.5in} \mu_j | \mu, \sigma_\mu \stackrel{ind}{\sim} N(\mu, \sigma_\mu^2) \hspace{0.13in} \text{生成不同站点的均值}\\  
+$$
+\begin{aligned}
+\text{Layer 1:}\quad &Y_{ij} \mid \mu_j, \sigma_y \sim \mathrm{N}(\mu_j, \sigma_y^2) && \text{根据站点均值生成个体数据}\\
+\text{Layer 2:}\quad &\mu_j \mid \mu, \sigma_\mu \stackrel{\mathrm{ind}}{\sim} \mathrm{N}(\mu, \sigma_\mu^2) && \text{生成不同站点的均值}\\
+\text{Layer 3:}\quad &\mu,\sigma_y,\sigma_\mu && \text{超参数}\\
+&\mu \sim \mathrm{N}(40, 20^2) \\
+&\sigma_y \sim \mathrm{Exp}(1) && \text{自我控制分数在组内的变异性} \\
+&\sigma_\mu \sim \mathrm{Exp}(1) && \text{均值在组间的变异性}
+\end{aligned}
+$$
+:::
 
-\text{Layer 3:}  \hspace{0.5in}\mu,\sigma_y,\sigma_\mu \hspace{0.85in}{超参数}\\  
-\hspace{1in}\mu \sim N(40, 20^2) \\  
-\hspace{1in}\sigma_y \sim \text{Exp}(1) \text{自我控制分数在组内的变异性} \\  
-\hspace{1in} \sigma_\mu \sim \text{Exp}(1) \text{均值在组间的变异性} \\  
-\end{array}  
-$$  
+- 相对于非池化模型。部分池化模型的关键在于定义，站点参数在总体上的变异
 
-- 相对于非池化模型。部分池化模型的关键在于定义，站点参数在总体上的变异  
-- 其次，是相似于非池化模型，个体数据在不同站点分布上的变异  
+- 其次，是相似于非池化模型，个体数据在不同站点分布上的变异
 
+## 练习 · 部分池化模型的 MCMC 采样
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-#--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-fit-partial
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
 # 定义部分池化模型
 partial_pooled_model <- brms::brm(
@@ -2418,56 +2201,36 @@ partial_pooled_model <- brms::brm(
   warmup = 1000,
   chains = 4,
   cores = 4,
+  file = "tmpdata/lec14_ex_fit_partial",
   seed = 84735,
   control = list(adapt_delta = 0.95)
 )
 ```
 
-### 查看后验参数估计  
+## 练习 · 部分池化模型的后验参数估计
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-summary-partial
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 summary(partial_pooled_model)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-post_samples <- brms::posterior_samples(partial_pooled_model)
+#| label: ex-names-partial
+#| code-fold: false
+#| eval: false
+post_samples <- posterior::as_draws_df(partial_pooled_model)
 # # 查看完整参数名
 print(colnames(post_samples))
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
-
-options(repr.plot.width = 15, repr.plot.height = 18)
+#| label: ex-trace-partial
+#| eval: false
+#| code-summary: "绘制五个站点及超参数的采样轨迹"
+# 提示：对...中的内容进行修改
 
 # 从 brms 模型中提取后验样本
 posterior_samples <- as.array(...)
@@ -2491,42 +2254,26 @@ bayesplot::mcmc_trace(
   papaja::theme_apa()
 ```
 
-### 后验预测分布  
+## 练习 · 部分池化模型的后验预测分布
 
 * 可以看到相比于非池化模型，在层级模型中不同组的后验预测可信区间的长度、后验预测均值都更为接近
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-check-partial
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
-options(repr.plot.width = 15, repr.plot.height = 6)
-bayesplot::pp_check(...) 
+bayesplot::pp_check(...)
 ```
 
 ```{r}
-#| collapsed: false
-#| jupyter: {}
-#| notebookId: 693a848292f7249cea69619e
-#| scrolled: false
-#| slideshow: {slide_type: slide}
-#| tags: []
-#| trusted: true
-#| vscode: {languageId: r}
-##--------------------------------------------------
-#      提示：对...中的内容进行修改
-#---------------------------------------------------
+#| label: ex-ppc-partial
+#| code-fold: false
+#| eval: false
+# 提示：对...中的内容进行修改
 
 ppc <- brms::posterior_predict(...)
 partial_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "scontrol")
 ppc_plot(hdi_sum=partial_hdi_sum)
 ```
-
