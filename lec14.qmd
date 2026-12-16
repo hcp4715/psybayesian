@@ -107,6 +107,7 @@ df_raw[1:5, c("subject", "RT")] # 显示前五行的数据
 * 不同被试的平均反应时间差异较大
 
 ```{r}
+#| label: plot-rt-subject
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "69%"
@@ -196,6 +197,7 @@ head(df_first5)
 ## 五名被试的反应时间分布
 
 ```{r}
+#| label: plot-rt-histograms
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "91%"
@@ -368,6 +370,7 @@ $$
 下图给出了所选 5 名被试的反应时间分布。其中，反应时间在 1000–3000 毫秒之间的试次占 `r round(100 * mean(df_first5$RT >= 1000 & df_first5$RT <= 3000), 1)`%。
 
 ```{r}
+#| label: plot-rt-pooled
 #| fig-width: 10
 #| fig-height: 5
 #| out-width: "63%"
@@ -432,6 +435,7 @@ complete_pooled_model <- brms::brm(
 ## 完全池化 · 采样轨迹与后验分布
 
 ```{r}
+#| label: plot-trace-complete
 #| fig-width: 13
 #| fig-height: 6
 #| out-width: "83%"
@@ -512,6 +516,7 @@ cat("The posterior mean of mu is: ", round(mu_posterior_mean, 3), "\n",
 :::
 
 ```{r}
+#| label: plot-check-complete
 #| fig-width: 13
 #| fig-height: 5
 #| out-width: "65%"
@@ -702,6 +707,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 ## 完全池化 · 后验预测图
 
 ```{r}
+#| label: plot-ppc-complete
 #| code-summary: "绘制完全池化模型的预测结果"
 #| fig-width: 15
 #| fig-height: 6
@@ -722,6 +728,7 @@ ppc_plot(hdi_sum=complete_hdi_sum)
 ## 非池化 · 各被试的反应时间分布
 
 ```{r}
+#| label: plot-rt-groups
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "92%"
@@ -852,6 +859,7 @@ no_pooled_model <- brms::brm(
 ## 非池化 · 采样轨迹与后验分布
 
 ```{r}
+#| label: plot-trace-no-pool
 #| fig-width: 15
 #| fig-height: 10
 #| out-width: "60%"
@@ -901,6 +909,7 @@ summary(no_pooled_model)
 ## 非池化 · 后验预测分布
 
 ```{r}
+#| label: plot-check-no-pool
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "90%"
@@ -944,6 +953,7 @@ head(no_hdi_sum_inv)
 ## 非池化 · 后验预测图
 
 ```{r}
+#| label: plot-ppc-no-pool
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "92%"
@@ -1077,6 +1087,7 @@ print(colnames(post_samples))
 ## 部分池化 · 采样轨迹与后验分布
 
 ```{r}
+#| label: plot-trace-partial
 #| fig-width: 15
 #| fig-height: 10
 #| out-width: "60%"
@@ -1118,6 +1129,7 @@ trace_plot + dens_plot
 * 可以看到相比于非池化模型，在层级模型中不同组的后验预测可信区间的长度、后验预测均值都更为接近
 
 ```{r}
+#| label: plot-check-partial
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "75%"
@@ -1141,6 +1153,7 @@ partial_hdi_sum <- inv_log_hdi_sum(partial_hdi_sum)
 可视化预测结果：
 
 ```{r}
+#| label: plot-ppc-partial
 #| code-summary: "绘制部分池化模型的预测结果"
 #| fig-width: 15
 #| fig-height: 6
@@ -1151,6 +1164,7 @@ ppc_plot(hdi_sum=partial_hdi_sum)
 ## 三种模型的后验预测对比
 
 ```{r}
+#| label: plot-ppc-models
 #| fig-width: 16
 #| fig-height: 12
 #| out-width: "54%"
@@ -1410,6 +1424,7 @@ knitr::kable(all_mu, digits = 3, row.names = FALSE)
 ## 三种模型的参数比较
 
 ```{r}
+#| label: plot-forest
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "93%"
@@ -1486,6 +1501,7 @@ $$
 * 我们可以分别绘制出每个观测值对应的后验预测均值，并观察这些后验预测均值在不同的模型之间发生了什么变化
 
 ```{r}
+#| label: plot-shrinkage
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "81%"
@@ -1662,6 +1678,7 @@ head(pred_trace[, 1:5])  # 查看前5个观测值的前几个后验预测样本
 对预测数据进行转换并进行可视化：
 
 ```{r}
+#| label: plot-ppc-new-subject
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "86%"
@@ -1703,6 +1720,7 @@ df_raw[1:5, c("Site","scontrol")] # 显示前5行的数据
 * 组与组之间的均值不同
 
 ```{r}
+#| label: plot-site-scores
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "64%"
@@ -1785,7 +1803,7 @@ summary(...) # 填入拟合的模型
 ```
 
 ```{r}
-#| label: ex-trace-complete
+#| label: plot-ex-trace-complete
 #| code-fold: false
 #| eval: false
 posterior_samples <- as.array(...) # 填入拟合的模型
@@ -1802,7 +1820,7 @@ bayesplot::mcmc_trace(
 ## 练习 · 完全池化模型的后验预测分布
 
 ```{r}
-#| label: ex-check-complete
+#| label: plot-ex-check-complete
 #| code-fold: false
 #| eval: false
 # 进行后验预测
@@ -1968,7 +1986,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 * 横线部分表示每个观测值的后验预测均值
 
 ```{r}
-#| label: ex-ppc-complete
+#| label: plot-ex-ppc-complete
 #| code-fold: false
 #| eval: false
 # 提示：对...中的内容进行修改
@@ -2068,7 +2086,7 @@ summary(no_pooled_model)
 ```
 
 ```{r}
-#| label: ex-trace-no-pool
+#| label: plot-ex-trace-no-pool
 #| eval: false
 #| code-summary: "绘制三个站点的采样轨迹"
 # 提示：对...中的内容进行修改
@@ -2098,7 +2116,7 @@ bayesplot::mcmc_trace(
 ## 练习 · 非池化模型的后验预测分布
 
 ```{r}
-#| label: ex-check-no-pool
+#| label: plot-ex-check-no-pool
 #| code-fold: false
 #| eval: false
 # 提示：对...中的内容进行修改
@@ -2122,7 +2140,7 @@ head(no_hdi_sum)
 ```
 
 ```{r}
-#| label: ex-ppc-no-pool
+#| label: plot-ex-ppc-no-pool
 #| code-fold: false
 #| eval: false
 # 提示：对...中的内容进行修改
@@ -2227,7 +2245,7 @@ print(colnames(post_samples))
 ```
 
 ```{r}
-#| label: ex-trace-partial
+#| label: plot-ex-trace-partial
 #| eval: false
 #| code-summary: "绘制五个站点及超参数的采样轨迹"
 # 提示：对...中的内容进行修改
@@ -2259,7 +2277,7 @@ bayesplot::mcmc_trace(
 * 可以看到相比于非池化模型，在层级模型中不同组的后验预测可信区间的长度、后验预测均值都更为接近
 
 ```{r}
-#| label: ex-check-partial
+#| label: plot-ex-check-partial
 #| code-fold: false
 #| eval: false
 # 提示：对...中的内容进行修改
@@ -2268,7 +2286,7 @@ bayesplot::pp_check(...)
 ```
 
 ```{r}
-#| label: ex-ppc-partial
+#| label: plot-ex-ppc-partial
 #| code-fold: false
 #| eval: false
 # 提示：对...中的内容进行修改
