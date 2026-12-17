@@ -120,34 +120,37 @@ print("The truth log RT mean is:", np.log(df_first5['RT']).mean().round(3))
 complete_ppc = pm.sample_posterior_predictive(complete_trace,
                                               model=complete_pooled_model)
 
+# 将 log 尺度的后验预测抽样逆对数转换回毫秒尺度
+def back_transform_ppc(ppc):
+    if hasattr(ppc, "posterior_predictive"):
+        return np.exp(ppc.posterior_predictive)
+    if isinstance(ppc, dict):
+        return {k: np.exp(v) for k, v in ppc.items()}
+    return np.exp(ppc)
+
 # 定义函数，计算 95%hdi
 def ppc_sum(ppc, data, y = "RT"):
-    
-    hdi_sum = az.summary(ppc, hdi_prob=0.95, kind="stats")
+    if isinstance(ppc, np.ndarray) and ppc.ndim == 2:
+        hdi_sum = pd.DataFrame({
+            "mean": ppc.mean(axis=0),
+            "sd": ppc.std(axis=0, ddof=1),
+            "hdi_2.5%": np.quantile(ppc, 0.025, axis=0),
+            "hdi_97.5%": np.quantile(ppc, 0.975, axis=0),
+        })
+    else:
+        hdi_sum = az.summary(ppc, hdi_prob=0.95, kind="stats")
     hdi_sum["y"] = data[y].values
     hdi_sum["obs_id"] = data.reset_index(drop=True).index.values
     hdi_sum["subject"] = data["subject"].values
 
     return hdi_sum
   
-# 计算后验预测的 95%hdi
-complete_hdi_sum = ppc_sum(ppc = complete_ppc, data=df_first5)
+# 计算后验预测的 95%hdi（先转换回毫秒尺度再计算均值与 HDI）
+complete_hdi_sum = ppc_sum(ppc = back_transform_ppc(complete_ppc), data=df_first5)
 complete_hdi_sum.head()
 
 def inv_log(mu, sigma):
     return np.exp(mu + (sigma ** 2) / 2)
-
-def inv_log_hdi_sum(hdi_sum):
-    
-    df = hdi_sum.copy()
-    
-    df["mean"] = inv_log(df["mean"], df["sd"])
-    df.iloc[:, 2] = inv_log(df.iloc[:, 2], df["sd"])
-    df.iloc[:, 3] = inv_log(df.iloc[:, 3], df["sd"])
-    
-    return df
-
-complete_hdi_sum = inv_log_hdi_sum(complete_hdi_sum)
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -307,10 +310,8 @@ az.summary(no_pooled_trace)
 no_ppc = pm.sample_posterior_predictive(no_pooled_trace,
                                         model=no_pooled_model)
 
-no_hdi_sum = ppc_sum(ppc = no_ppc,
+no_hdi_sum = ppc_sum(ppc = back_transform_ppc(no_ppc),
                 data=df_first5)
-
-no_hdi_sum = inv_log_hdi_sum(no_hdi_sum)
 
 ppc_plot(hdi_sum=no_hdi_sum)
 
@@ -362,10 +363,8 @@ plt.tight_layout()
 partial_ppc = pm.sample_posterior_predictive(partial_trace,
                                             model=partial_pooled_model)
 
-partial_hdi_sum = ppc_sum(ppc=partial_ppc,
-                  data=df_first5)     
-
-partial_hdi_sum = inv_log_hdi_sum(partial_hdi_sum)
+partial_hdi_sum = ppc_sum(ppc=back_transform_ppc(partial_ppc),
+                  data=df_first5)
 
 ppc_plot(hdi_sum=partial_hdi_sum)
 
@@ -391,10 +390,6 @@ plt.show()
 partial_stats = az.summary(partial_trace, var_names=["mu"], filter_vars = "like", kind="stats")
 no_stats = az.summary(no_pooled_trace, var_names=["mu"], filter_vars = "like", kind="stats")
 complete_stats = az.summary(complete_trace, var_names=["mu"], filter_vars = "like", kind="stats")
-
-partial_stats = inv_log_hdi_sum(partial_stats)
-no_stats = inv_log_hdi_sum(no_stats)
-complete_stats = inv_log_hdi_sum(complete_stats)
 
 # 设置一列，表明参数来源
 complete_stats['source'] = 'Complete pool'
@@ -464,22 +459,19 @@ sns.despine()
 
 def calculate_mae(hdi_sum, obs = "y", pred = "mean"):
     """
-    计算后验预测均值和 MAE (Median Absolute Error)。
+    计算后验预测均值和 MAE (Mean Absolute Error)。
     """
 
-    # 提取后验预测值
     observed_data = hdi_sum[obs]
     posterior_predictive = hdi_sum[pred]
-    
-    # 计算 MAE（绝对误差的中位数）
-    mae = np.median(np.abs(observed_data - posterior_predictive))
-    
+    mae = np.mean(np.abs(observed_data - posterior_predictive))
+
     return mae
   
 pd.DataFrame({
-    "Complate Pooling Model": [calculate_mae(complete_hdi_sum)],
+    "Complete Pooling Model": [calculate_mae(complete_hdi_sum)],
     "No Pooling Model": [calculate_mae(no_hdi_sum)],
-    "Partilar Pooling Model": [calculate_mae(partial_hdi_sum)],
+    "Partial Pooling Model": [calculate_mae(partial_hdi_sum)],
 })
 
 # 选择被试为"31727"的数据
@@ -491,44 +483,27 @@ new_data['obs_id'] = new_data.groupby('subject').cumcount() + 1
 
 new_data.head()
 
-# 建立被试 ID 映射表
-subject_mapping = {subj_id: idx for idx, subj_id in enumerate(new_data["subj_id"].unique())}
+# 使用已有 partial_pooled_model 的后验超参数对未见新被试进行先验预测
+posterior = partial_trace.posterior
+hyper_mu_draws = posterior["hyper_mu"].values.reshape(-1)
+between_draws = posterior["between_variability"].values.reshape(-1)
+within_draws = posterior["within_variability"].values.reshape(-1)
 
-# 将被试 ID 转换为索引
-mapped_subject_id = new_data["subj_id"].map(subject_mapping).values
+rng = np.random.default_rng(84735)
+n_draws = hyper_mu_draws.size
+new_mu_draws = rng.normal(hyper_mu_draws, between_draws)
+log_rt_draws = rng.normal(
+    new_mu_draws[:, None],
+    within_draws[:, None],
+    size=(n_draws, len(new_data))
+)
 
-# 定义 pymc 模型坐标
-new_coords = {
-    "subject": new_data["subj_id"].unique(),
-    "obs_id": new_data.index.values
-}
+pred_ppc = np.exp(log_rt_draws)
+pred_epred = np.exp(new_mu_draws)
+print("New subject observed mean RT:", round(new_data["RT"].mean(), 1))
+print("Hierarchical predicted mean RT:", round(pred_epred.mean(), 1))
 
-with pm.Model(coords=new_coords) as partial_pooled_pred:
-    
-    # 对 RT 进行 log 变换
-    log_RTs = pm.MutableData("log_RTs", np.log(new_data['RT']))
-
-    # 定义新预测数据对应的新参数
-    hyper_mu = pm.Normal("new_hyper_mu", mu=7.105, sigma=0.340)
-    var_y = pm.Exponential("new_within_variability", 5)
-    var_mu = pm.Exponential("new_between_variability", 5)
-
-    # 定义被试参数
-    new_mu = pm.Normal("new_mu", mu=hyper_mu, sigma=var_mu, dims="subject")
-    #获得观测值对应的被试映射
-    subject_id = pm.MutableData("subject_id", mapped_subject_id, dims="obs_id")
-    
-    # 定义 likelihood
-    likelihood = pm.Normal("y_est", mu=new_mu[subject_id], sigma=var_y, observed=log_RTs, dims="obs_id")
-    
-    # 进行后验预测估计，注意使用的是上一个模型的后验参数估计，partial_trace
-    pred_trace = pm.sample_posterior_predictive(partial_trace,
-                                                var_names=["y_est"],
-                                                predictions=True,
-                                                random_seed=84735)  
-
-pred_hdi_sum = ppc_sum(ppc=pred_trace.predictions,data=new_data)
-pred_hdi_sum = inv_log_hdi_sum(pred_hdi_sum)
+pred_hdi_sum = ppc_sum(ppc=pred_ppc, data=new_data)
 ppc_plot(pred_hdi_sum)
 
 #======================================================

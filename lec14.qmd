@@ -251,7 +251,7 @@ print(combined_plot)
 $$
 \begin{aligned}
 \eta &= \log(RT) \\
-\eta &\sim \mathrm{N}(\mu, \sigma)
+\eta &\sim \mathrm{N}(\mu, \sigma^2)
 \end{aligned}
 $$
 
@@ -264,7 +264,7 @@ $$
 - 因此，$\mu$ 和 $\sigma$ 的先验可以设置为
 
 $$
-\mu \sim \mathrm{N}(7.5, 5), \qquad \sigma \sim \mathrm{Exp}(1)
+\mu \sim \mathrm{N}(7.5, 5^2), \qquad \sigma \sim \mathrm{Exp}(1)
 $$
 
 ## 通过 Stan 实现
@@ -341,7 +341,7 @@ $$
 
 ## 完全池化（Complete pooling）模型
 
-* 在完全池化模型中，我们忽略个体的分组信息(Site)，认为这些个体直接来自一个更大的总体
+* 在完全池化模型中，我们忽略个体的分组信息(subject)，认为这些个体直接来自一个更大的总体
 
 ![](assets/figs/lec14/soa54z159w.png){width="890px"}
 
@@ -351,7 +351,7 @@ $$
 
 $$
 \begin{aligned}
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\log(Y_{ij}) \mid \mu, \sigma & \sim N(\mu, \sigma^2) \\
 \mu    & \sim N(7.5, 5^2) \\
 \sigma & \sim \text{Exp}(1)
 \end{aligned}
@@ -359,9 +359,9 @@ $$
 
 **global parameters $\theta$**
 
-* $\mu$为反应时间在**总体**中的均值(global mean)
+* $\mu$ 为 $\log(RT)$ 在**总体**中的均值(global mean)
 
-* $\sigma$为反应时间均值在**总体**中的标准差(global standard deviation)
+* $\sigma$ 为 $\log(RT)$ 在总体中的残差标准差(global residual standard deviation)
 
 ![](assets/figs/lec14/rmcx1f4dlx.png){width="430px"}
 
@@ -393,7 +393,7 @@ ggplot2::ggplot(data = df_first5, ggplot2::aes(x = RT)) +
 
 $$
 \begin{aligned}
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\log(Y_{ij}) \mid \mu, \sigma & \sim N(\mu, \sigma^2) \\
 \mu    & \sim N(7.5, 5^2) \\
 \sigma & \sim \text{Exp}(1)
 \end{aligned}
@@ -407,13 +407,9 @@ $$
 #| label: fit-complete
 #| results: hide
 #| code-fold: false
-# 准备数据：对RT进行log转换
-df_first5 <- df_first5 %>%
-  dplyr::mutate(log_RTs = log(RT))
-
 # 拟合完全池化模型
 complete_pooled_model <- brms::brm(
-  formula = log_RTs ~ 1,  # 只包含截距项，完全池化（忽略被试间差异）
+  formula = log(RT) ~ 1,  # 只包含截距项，完全池化（忽略被试间差异）
   data = df_first5,
   family = gaussian(),
   # 可以通过 brms::get_prior()查看所对应的class
@@ -471,7 +467,7 @@ trace_plot + dens_plot
 summary(complete_pooled_model)
 ```
 
-由于 RT 已经进行了 log 变换，使用以下公式换算到原始时间尺度，估计的平均反应时间约为 1392 毫秒。
+由于 RT 已经进行了 log 变换，使用以下公式换算到原始时间尺度：
 
 $$
 RT_{mean} = e^{\mu_{mean} + \sigma_{mean}^2/2}
@@ -484,12 +480,16 @@ inv_log <- function(mu, sigma) {
   exp(mu + (sigma^2) / 2)
 }
 
-# 计算预测的RT均值
-pred_rt <- inv_log(6.95, 0.76)
+# 从模型中提取后验均值并换算到毫秒尺度
+mu_hat <- brms::fixef(complete_pooled_model)["Intercept", "Estimate"]
+sigma_hat <- summary(complete_pooled_model)$spec_pars["sigma", "Estimate"]
+pred_rt <- inv_log(mu_hat, sigma_hat)
 
 # 打印结果（保留3位小数）
 cat("The estimated mean of RT is: ", round(pred_rt, 3), "\n")
 ```
+
+估计的平均反应时间约为 `r round(pred_rt, 1)` 毫秒（其中 `r round(mu_hat, 2)` 与 `r round(sigma_hat, 2)` 为上表中的后验均值）。
 
 ## 完全池化 · 对数反应时间的均值
 
@@ -546,14 +546,14 @@ ppc_sum <- function(ppc, data, y = "RT") {
   }))
 
   # 设置HDI矩阵的列名
-  colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
+  colnames(ppc_hdi) <- c("HDI_low", "HDI_high")
 
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
     sd = ppc_sd,                  # 后验预测标准差
-    Q2.5 = ppc_hdi[, "Q2.5"],     # 95% HDI下限
-    Q97.5 = ppc_hdi[, "Q97.5"],   # 95% HDI上限
+    HDI_low = ppc_hdi[, "HDI_low"],     # 95% HDI下限
+    HDI_high = ppc_hdi[, "HDI_high"],   # 95% HDI上限
     y = data[[y]],                # 原始观测值
     obs_id = 1:nrow(data),        # 观测ID
     subject = data[["subject"]]   # 被试ID
@@ -567,34 +567,18 @@ ppc_sum <- function(ppc, data, y = "RT") {
 #| label: predict-complete
 #| code-summary: "生成后验预测并计算区间"
 set.seed(84735)
-# 生成后验预测
+# 生成后验预测（log 尺度）
 ppc <- brms::posterior_predict(complete_pooled_model)
 
-# 调用函数计算HDI
-hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
+# 将后验预测抽样逆对数转换回毫秒尺度，再计算后验预测均值与 95% HDI
+ppc_rt <- exp(ppc)
+complete_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 
 # 查看结果
-head(hdi_sum)
-```
-
-由于 mean 和 HDI 也受到对数转换的影响， 因此需要对数据进行逆对数转换：
-
-```{r}
-#| label: back-transform
-inv_log_hdi_sum <- function(hdi_sum) {
-  # 对均值、HDI下限和上限进行逆对数转换
-  df <- dplyr::mutate(
-    hdi_sum,
-    mean = inv_log(mean, sd),  # 转换均值
-    Q2.5 = inv_log(Q2.5, sd),   # 转换2.5%分位数（HDI下限）
-    Q97.5 = inv_log(Q97.5, sd)  # 转换97.5%分位数（HDI上限）
-  )
-
-  return(df)
-}
-complete_hdi_sum <- inv_log_hdi_sum(hdi_sum)
 head(complete_hdi_sum)
 ```
+
+由于模型是在 `log(RT)` 尺度上拟合的，后验预测抽样也位于 log 尺度；先通过 `exp()` 将抽样逆转换回毫秒尺度，再计算后验预测均值与 95% HDI，才能保证区间与观测反应时处于同一尺度。
 
 ## 完全池化 · 分被试查看预测结果
 
@@ -640,7 +624,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
   # 根据是否落在可信区间内分配颜色
   df <- dplyr::mutate(df,
     color_dark = ifelse(
-      (y >= Q2.5) & (y <= Q97.5),
+      (y >= HDI_low) & (y <= HDI_high),
       color_dark, "#C00000"  # 红色表示超出HDI
     )
   )
@@ -656,7 +640,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 
     # 绘制95%可信区间
     ggplot2::geom_linerange(
-      ggplot2::aes(ymin = Q2.5, ymax = Q97.5),
+      ggplot2::aes(ymin = HDI_low, ymax = HDI_high),
       color = df$color_light, alpha = 0.1, linewidth = 3, show.legend = FALSE
     ) +
 
@@ -775,13 +759,13 @@ boxplot_plot + kde_plot
 
 ## 非池化 · 各被试的均值和标准差
 
-1. 使用 $\mu_j$ 来表示每个被试的反应时间均值
+1. 使用 $\mu_j$ 来表示每个被试的 log 反应时间均值
 
     * 不同被试的$\mu_j$不同
 
-    * 同一被试内的trial服从以 $\mu_j$ 为均值的正态分布模型
+    * 同一被试内的 trial 的 $\log(RT)$ 服从以 $\mu_j$ 为均值的正态分布
 
-2. 同样，使用 $\sigma_j$ 来表示每个被试内部每个trial的反应时间的变异性
+2. 同样，使用 $\sigma_j$ 来表示每个被试内部每个 trial 的 log 反应时间的变异性（残差标准差）
 
     * 和 $\mu_j$ 类似，不同被试的 $\sigma_j$ 不同
     * 同一被试内的个体服从以 $\sigma_j$ 为标准差的正态分布模型
@@ -792,9 +776,8 @@ boxplot_plot + kde_plot
 
 $$
 \begin{aligned}
-Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
-\mu_j &\sim \mathrm{N}(7.5, 5^2) \\
-\sigma_j &\sim \mathrm{Exp}(1)
+\log(Y_{ij}) \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(7.5, 5^2)
 \end{aligned}
 $$
 
@@ -806,25 +789,30 @@ $$
 
 $$
 \begin{aligned}
-Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
-\mu_j &\sim \mathrm{N}(7.5, 5^2) \\
-\sigma_j &\sim \mathrm{Exp}(1)
+\log(Y_{ij}) \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
+\mu_j &\sim \mathrm{N}(7.5, 5^2)
 \end{aligned}
 $$
 
 - 考虑到数据有5个被试，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。
+- 注：$\mu_j$ 显式设置 `normal(7.5, 5)` 先验；$\sigma_j$ 通过 `sigma ~ 0 + subject` 建模，brms 对 $\log\sigma_j$ 的系数使用默认 flat 先验（不做自定义先验）。
 
 ```{r}
 #| label: priors-no-pool
 df_first5 <- dplyr::mutate(df_first5, subject = as.factor(subject))
 
-prior_structure <- brms::get_prior(
+no_pool_priors <- c(
+  brms::prior(normal(7.5, 5), class = "b", dpar = "mu")
+)
+
+prior_structure <- brms::validate_prior(
   formula = brms::bf(
     log(RT) ~ 0 + subject,   # 均值模型：每个subject独立截距（mu）
-    sigma ~ 0 + subject      # 标准差模型：每个subject独立标准差（sigma）
+    sigma ~ 0 + subject      # 标准差模型：每个subject独立 log 标准差（sigma）
   ),
   data = df_first5,
-  family = gaussian()
+  family = gaussian(),
+  prior = no_pool_priors
 )
 print(prior_structure)
 ```
@@ -844,7 +832,8 @@ no_pooled_model <- brms::brm(
   ),
   data = df_first5,
   family = gaussian(),
-  # 为使模型收敛，此处不自定义先验
+  # μ_j 使用 normal(7.5, 5) 先验；sigma ~ 0 + subject 的 log-σ 系数保留 brms 默认 flat 先验
+  prior = no_pool_priors,
   chains = 4,
   iter = 2000,
   warmup = 1000,
@@ -924,22 +913,15 @@ bayesplot::pp_check(no_pooled_model) +
 ```{r}
 #| label: predict-no-pool
 set.seed(84735)
-# 生成后验预测
+# 生成后验预测（log 尺度）
 ppc <- brms::posterior_predict(no_pooled_model)
 
-# 调用函数计算HDI
-no_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
+# 将后验预测抽样逆对数转换回毫秒尺度，再计算后验预测均值与 95% HDI
+ppc_rt <- exp(ppc)
+no_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 
 # 查看结果
 head(no_hdi_sum)
-```
-
-进行逆对数转换：
-
-```{r}
-#| label: transform-no-pool
-no_hdi_sum_inv <- inv_log_hdi_sum(no_hdi_sum)
-head(no_hdi_sum_inv)
 ```
 
 ## 非池化模型的缺点
@@ -957,7 +939,7 @@ head(no_hdi_sum_inv)
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "92%"
-ppc_plot(hdi_sum=no_hdi_sum_inv)
+ppc_plot(hdi_sum=no_hdi_sum)
 ```
 
 ## 从非池化到部分池化
@@ -984,45 +966,41 @@ $$
 \sigma_y &\sim \mathrm{Exp}(1) \\
 \sigma_\mu &\sim \mathrm{Exp}(1) \\
 \mu_j \mid \mu, \sigma_\mu &\stackrel{\mathrm{ind}}{\sim} \mathrm{N}(\mu, \sigma_\mu^2) && \text{(Layer 2：被试水平)} \\
-\text{likelihood:}\quad Y_{ij} \mid \mu_j, \sigma_y &\sim \mathrm{N}(\mu_j, \sigma_y^2) && \text{(Layer 1：试次水平)}
+\text{likelihood:}\quad \log(Y_{ij}) \mid \mu_j, \sigma_y &\sim \mathrm{N}(\mu_j, \sigma_y^2) && \text{(Layer 1：试次水平)}
 \end{aligned}
 $$
 
-* $\mu_j$表示：第 $j$ 个被试的反应时间均值
+* $\mu_j$表示：第 $j$ 个被试的 log 反应时间均值
 
-* $\sigma_\mu$表示：第 $j$ 个被试的反应时间标准差
+* $\sigma_\mu$表示：不同被试的 log 反应时间均值 $\mu_j$ 之间的标准差（组间变异）
 
 - 相对于非池化模型。部分池化模型的关键在于定义，被试参数在总体上的变异
 
 - 其次，是相似于非池化模型，trial数的反应时间分布在被试上的变异
 
-## 部分池化 · 两种模型公式
+## 部分池化 · 模型公式
 
-在brm中我们可以通过两种形式构建模型：
+在 brm 中，有全局截距的部分池化模型公式为 `log(RT) ~ 1 + (1|subject)`：
 
-- 无全局截距的部分池化模型，其模型公式为 `log(RT) ~ 0 + (1|subject)`
+$$
+\log(RT)_{ij} = \mu + \zeta_j + \epsilon_{ij}, \qquad
+\zeta_j \sim \mathrm{N}(0, \sigma_\mu^2), \quad
+\epsilon_{ij} \sim \mathrm{N}(0, \sigma_y^2)
+$$
 
-- 有全局截距的部分池化模型，其模型公式为 `log(RT) ~ 1 + (1|subject)`
+其中固定截距 $\mu$ 是总体均值（超参数，对应 `b_Intercept`），$\zeta_j$ 是被试 $j$ 偏离总体均值的随机截距；被试均值 $\mu_j = \mu + \zeta_j$ 可通过 `coef()`（或 `fixef() + ranef()`）获得。
 
 ::: {style="font-size: 80%;"}
-其中：
-
-- **`0`** 代表显式移除模型的固定效应全局截距项，此时模型直接为每个被试估计独立的随机截距$\alpha_j$（服从正态分布$\alpha_j \sim \mathrm{N}(\mu_\alpha, \sigma_\alpha^2)$），数学形式为：
-  $$\log(RT)_{ij} = \alpha_j + \epsilon_{ij}$$
-
-- **`1`** 代表显式包含固定效应的全局截距项（这也是brms/lme4的默认行为，即使仅写`~ (1|subject)`也会自动加入），此时模型先估计所有被试的平均截距$\alpha$（全局固定截距），再为每个被试估计偏离该均值的随机偏差$\zeta_j$（服从正态分布$\zeta_j \sim \mathrm{N}(0, \sigma_\alpha^2)$），数学形式为：
-  $$\log(RT)_{ij} = \alpha + \zeta_j + \epsilon_{ij}$$
+**关于 `0 + (1|subject)` 的说明**：在 brms/lme4 中，随机效应始终以 0 为中心。去掉固定截距后，模型变为 $\log(RT)_{ij} = \zeta_j + \epsilon_{ij}$，且 $\zeta_j \sim \mathrm{N}(0, \sigma_\mu^2)$——即把总体均值固定在 0，而不是估计它。对 log 反应时（均值约 7）而言，这会迫使被试截距围绕 0 分布，$\sigma_\mu$ 被放大（本数据会估到约 6.6），且几乎不向总体均值收缩。因此本讲使用 `1 + (1|subject)`，而不是 `0 + (1|subject)`。
 :::
 
 ## 部分池化 · 参数估计
 
 从参数估计结果来看：
 
-- 无全局截距模型的固定效应部分为空，随机效应的条件模式直接是各被试的绝对截距；
-
-- 有全局截距模型会输出全局截距的估计值，随机效应的条件模式是各被试与均值的偏离值，且被试的实际截距为“全局截距 + 偏离值”之和。
-
-*注意：* 第一种写法下，随机效应的分布均值$\mu_\alpha$会被估计，而不是固定为 0。两种写法的本质区别仅在于参数化方式（重新参数化），模型的拟合效果（如对数似然、WAIC）完全相同
+- 固定效应部分给出总体均值 $\mu$ 的估计；
+- 随机效应部分给出被试间标准差 $\sigma_\mu$ 与各被试的偏离值 $\zeta_j$；
+- 被试 $j$ 的均值估计为 $\hat\mu_j = \hat\mu + \hat\zeta_j$，可在 `coef()` 中直接获得。
 
 ## 部分池化 · MCMC 采样
 
@@ -1030,11 +1008,16 @@ $$
 #| label: fit-partial
 #| results: hide
 #| code-fold: false
-# 为方便大家直观看到不同被试的结果，我们在此采用无全局截距的形式
+# 使用有全局截距的形式；固定截距即总体均值 μ
 partial_pooled_model <- brms::brm(
-  log(RT) ~ 0 + (1|subject),
+  log(RT) ~ 1 + (1|subject),
   data = df_first5,
   family = gaussian(),
+  prior = c(
+    brms::prior(normal(7.5, 5), class = Intercept),   # 总体均值 μ
+    brms::prior(exponential(1), class = sigma),       # 组内残差标准差 σ_y
+    brms::prior(exponential(1), class = sd)           # 组间标准差 σ_μ
+  ),
   iter = 5000,
   warmup = 1000,
   chains = 4,
@@ -1066,13 +1049,16 @@ summary(partial_pooled_model)
 #| label: partial-estimates
 #| results: hold
 #| code-summary: "提取被试均值和超参数"
-subject_mu <- brms::ranef(partial_pooled_model)$subject[, , "Intercept"]
+subject_mu <- stats::coef(partial_pooled_model)$subject[, , "Intercept"]
 
 hyperparams <- brms::VarCorr(partial_pooled_model)
+hyper_mean <- brms::fixef(partial_pooled_model)
 
-cat("=== 每个被试的均值 ===\n")
+cat("=== 总体均值（固定截距） ===\n")
+print(hyper_mean)
+cat("\n=== 每个被试的均值（固定截距 + 随机偏离） ===\n")
 print(subject_mu)
-cat("\n=== 超参数 ===\n")
+cat("\n=== 超参数（组间与组内标准差） ===\n")
 print(hyperparams)
 ```
 
@@ -1095,7 +1081,8 @@ print(colnames(post_samples))
 posterior_samples <- as.array(partial_pooled_model)
 
 target_pars <- c(
-  # 每个被试的均值（随机截距）
+  "b_Intercept",  # 总体均值
+  # 每个被试偏离总体均值的随机截距
   "r_subject[66670,Intercept]",
   "r_subject[80941,Intercept]",
   "r_subject[81844,Intercept]",
@@ -1108,7 +1095,7 @@ target_pars <- c(
 trace_plot <- bayesplot::mcmc_trace(
   posterior_samples,
   pars = target_pars,
-  facet_args = list(nrow = 6, ncol = 1)
+  facet_args = list(nrow = 7, ncol = 1)
 ) +
   papaja::theme_apa()
 
@@ -1116,7 +1103,7 @@ trace_plot <- bayesplot::mcmc_trace(
 dens_plot <- bayesplot::mcmc_dens(
   posterior_samples,
   pars = target_pars,
-  facet_args = list(nrow = 6, ncol = 1)
+  facet_args = list(nrow = 7, ncol = 1)
 ) +
   papaja::theme_apa()
 
@@ -1140,14 +1127,14 @@ bayesplot::pp_check(partial_pooled_model) +
 
 ## 部分池化 · 分被试查看预测结果
 
-同样进行逆对数转换：
+与前面相同，先将 log 尺度的后验预测抽样逆对数转换回毫秒尺度，再计算后验预测均值与 95% HDI：
 
 ```{r}
 #| code-summary: "生成预测并转换回反应时间"
 set.seed(84735)
 ppc <- brms::posterior_predict(partial_pooled_model)
-partial_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
-partial_hdi_sum <- inv_log_hdi_sum(partial_hdi_sum)
+ppc_rt <- exp(ppc)
+partial_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 ```
 
 可视化预测结果：
@@ -1240,28 +1227,17 @@ $$
 
 从下图和表格中可以发现，三个模型的关系：
 
-* 部分池化模型的超参数 ($\mu_{\mathrm{hyper}}$)的后验分布接近完全池化模型估计的参数 ($\mu$)
+* 部分池化模型的总体均值 ($\mu_{\mathrm{hyper}}$) 与完全池化模型估计的参数 ($\mu$) 大致相当（部分池化模型仅基于 5 名被试，均值的不确定性更大）
 
-* 部分池化模型中对被试参数的估计 ($\mu_j$) 的后验分布接近非池化模型估计的参数 ($\mu_j$)
+* 部分池化模型中对被试参数的估计 ($\mu_j$) 的后验分布接近非池化模型估计的参数 ($\mu_j$)，但会向总体均值收缩
 
-* 对于目前的被试来说，相比于非池化模型，部分池化模型中的参数 ($\mu_j$) 更加靠近完全池化模型，这就是**分层模型的收缩 (shrinkage) 现象**。
+* **在本数据中**，每名被试约有 228 个试次，且 $\sigma_\mu$ 相对 $\sigma_y$ 不大，因此收缩权重不足 1%，图中部分池化与非池化的被试均值几乎重合；当 $n_j$ 很小或 $\sigma_\mu$ 相对更大时，收缩才更明显（完全收缩的情形见“新被试的后验预测”页）。
 
-我们可以先总结后验参数估计的情况，并计算组间组内变异和相关性。
-
-进行逆对数转换：
+下面汇总三个模型的后验参数（均为 log(RT) 尺度）：
 
 ```{r}
 #| label: parameter-summary
-#| code-summary: "定义参数汇总与转换函数"
-# 定义转换函数
-exp_stats <- function(posterior_stats) {
-  posterior_stats %>%
-    dplyr::mutate(
-      # 对所有数值列进行指数转换（逆对数）
-      dplyr::across(tidyselect::where(is.numeric), exp)
-    )
-}
-
+#| code-summary: "定义参数汇总函数"
 # 通用统计量计算函数
 summarise_param <- function(data) {
   data %>%
@@ -1272,22 +1248,31 @@ summarise_param <- function(data) {
       q95 = quantile(value, 0.95)
     )
 }
+
+# 用于收缩大小示例的参数后验均值与收缩权重函数
+sigma_y_hat <- summary(partial_pooled_model)$spec_pars["sigma", "Estimate"]
+sigma_mu_hat <- brms::VarCorr(partial_pooled_model)$subject$sd["Intercept", "Estimate"]
+shrink_weight <- function(n_j) {
+  sigma_y_hat^2 / (sigma_y_hat^2 + n_j * sigma_mu_hat^2)
+}
 ```
 
 ## 三种模型的后验参数汇总
+
+下表汇总的是模型参数本身（log(RT) 尺度）：
 
 ```{r}
 #| label: compare-estimates
 #| code-summary: "汇总三个模型的后验参数"
 # 提取各模型的后验样本，保留被试编号
 complete_draws <- data.frame(value = brms::fixef(complete_pooled_model, summary = FALSE)[, "Intercept"])
-partial_draws <- brms::ranef(partial_pooled_model, summary = FALSE)$subject[, , "Intercept"]
+partial_draws <- stats::coef(partial_pooled_model, summary = FALSE)$subject[, , "Intercept"]
 partial_draws <- data.frame(
   subject_idx = rep(colnames(partial_draws), each = nrow(partial_draws)),
   value = as.vector(partial_draws)
 )
 hyper_draws <- data.frame(
-  value = as.matrix(partial_pooled_model, variable = "sd_subject__Intercept")[, 1]
+  value = brms::fixef(partial_pooled_model, summary = FALSE)[, "Intercept"]
 )
 no_draws <- brms::fixef(no_pooled_model, summary = FALSE)
 no_draws <- no_draws[, grepl("^subject[0-9]+$", colnames(no_draws)), drop = FALSE]
@@ -1304,7 +1289,6 @@ complete_stats <- complete_draws %>%
     subject = "All subjects"
   ) %>%
   summarise_param() %>%  # 通用统计函数
-  exp_stats() %>%  # 逆对数转换
   dplyr::mutate(
     source = "Complete pool",
     param_type = "mu",
@@ -1320,24 +1304,22 @@ partial_mu_stats <- partial_draws %>%
   ) %>%
   dplyr::group_by(subject) %>%
   summarise_param() %>%
-  exp_stats() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu"
   )
 
-# 提取超参数sd_subject__Intercept
+# 提取总体均值 μ_hyper（固定截距）
 partial_hyper_stats <- hyper_draws %>%
   dplyr::mutate(
-    param_type = "sd_subject__Intercept",  # 标记参数类型
-    subject = "All subjects"  # 超参数属于全局（All subjects）
+    param_type = "mu",
+    subject = "hyper_mu"
   ) %>%
   summarise_param() %>%
-  exp_stats() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu",
-    subject = "All subjects"
+    subject = "hyper_mu"
   )
 
 # 合并部分池化模型的mu + 超参数
@@ -1347,7 +1329,6 @@ partial_stats <- dplyr::bind_rows(partial_mu_stats, partial_hyper_stats)
 no_stats <- no_draws %>%
   dplyr::group_by(subject) %>%
   summarise_param() %>%  # 通用统计函数
-  exp_stats() %>%
   dplyr::mutate(
     source = "No pool",
     param_type = "mu"
@@ -1366,6 +1347,8 @@ knitr::kable(df_compare, digits = 2, row.names = FALSE)
 ```
 
 ## 三种模型的后验均值与区间
+
+下表与下页森林图展示的是模型线性预测尺度的 $\mu$（即 $\log(RT)$ 尺度）。
 
 ```{r}
 #| label: compare-intervals
@@ -1451,7 +1434,7 @@ plot_forest_ggplot <- function(data, title, max_index) {
       limits = c(0.5, max_index + 0.5)  # 强制y轴范围和前两个图一致，增加0.5的边距使点居中
     ) +
     ggplot2::scale_x_continuous(
-      name = expression(mu), limits = c(3, 13), breaks = seq(3, 13, by = 1)
+      name = expression(mu~"(log RT scale)"), limits = c(3, 13), breaks = seq(3, 13, by = 1)
     ) +
     ggplot2::labs(title = title) +
     papaja::theme_apa()
@@ -1495,6 +1478,8 @@ $$
 $$
 \frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j
 $$
+
+* 注意：收缩大小取决于 $n_j$；本数据每名被试约有 228 个试次，收缩很小，下面图中部分池化与无池化几乎重合；完全收缩的情形见“新被试的后验预测”页。
 
 ## 三种模型的后验预测均值
 
@@ -1545,9 +1530,9 @@ ggplot2::ggplot(combined_data, aes(x = obs_id, y = mean, color = model)) +
     labels = subject_labels
   ) +
   ggplot2::labs(
-    title = "Posterior mean of observed data",
+    title = "Posterior mean of observed data (ms scale)",
     x = "Subject",
-    y = "Posterior Mean",
+    y = "Posterior Mean (ms)",
     color = "Model"
   ) +
   papaja::theme_apa()
@@ -1561,11 +1546,13 @@ $$
 \frac{\sigma^2_y}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_{\text{global}} + \frac{n_j\sigma^2_\mu}{\sigma^2_y + n_j \sigma^2_\mu} \overline{y}_j
 $$
 
-* 收缩的大小 (即完全池化模型均值和非池化模型均值的权重)，取决于被试的数量 $n_j$ 以及 组内和组间变异性（$\sigma_y$和 $\sigma_{\mu}$）的比。
+* 收缩的大小 (即完全池化模型均值和非池化模型均值的权重)，取决于每个被试的试次数 $n_j$ 以及 组内和组间变异性（$\sigma_y$和 $\sigma_{\mu}$）的比。
 
-* 当被试的数量越少时，缩减率会增加。即我们越来越依赖全局趋势来了解一个组别很少 (可能意味着不可靠)的结果。
+* 当每个被试的试次数越少时，缩减率会增加。即当某个组别的样本量很少（可能意味着不可靠）时，我们会更依赖全局趋势来估计该组。
 
 * 当组别内的变异性$\sigma_y$与组别间的变异性 $\sigma_{\mu}$ 相比较大时，缩减会增加。即当各被试之间的差异很小时，我们会更依赖于用全局趋势来理解其中一个被试的数据。
+
+* 以本数据为例，每名被试约有 228 个试次，$\sigma_y$ 与 $\sigma_\mu$ 的后验均值分别约为 `r round(sigma_y_hat, 2)` 和 `r round(sigma_mu_hat, 2)`，收缩权重约为 `r round(100 * shrink_weight(228), 1)`%；若每名被试只有 5 个试次，则收缩权重约为 `r round(100 * shrink_weight(5), 0)`%。
 
 ## 偏差与方差的权衡（Bias-variance trade-off）
 
@@ -1594,7 +1581,7 @@ $$
 calculate_mae <- function(hdi_sum, obs = "y", pred = "mean") {
   observed_data <- hdi_sum[[obs]]
   posterior_predictive <- hdi_sum[[pred]]
-  mae <- stats::median(abs(observed_data - posterior_predictive))
+  mae <- mean(abs(observed_data - posterior_predictive))
   return(mae)
 }
 ```
@@ -1608,7 +1595,7 @@ partial_mae <- calculate_mae(partial_hdi_sum)
 
 # 比较结果
 mae_comparison <- data.frame(
-  model = c("Complete Model", "No Model", "Partial Model"),
+  model = c("Complete Pooling Model", "No Pooling Model", "Partial Pooling Model"),
   mae = c(complete_mae, no_mae, partial_mae)
 )
 
@@ -1616,13 +1603,13 @@ best_model <- c("完全池化", "非池化", "部分池化")[which.min(mae_compa
 print(mae_comparison)
 ```
 
-根据MAE值的结果可以看出，部分池化模型的MAE值约为 `r round(partial_mae, 2)`。
-
-在这次比较中，`r best_model`模型的误差最小。
+注意：这里的 MAE 是在训练数据上的**样本内**指标，仅用于示意。三个模型的样本内 MAE 分别为：完全池化 `r round(complete_mae, 2)`、非池化 `r round(no_mae, 2)`、部分池化 `r round(partial_mae, 2)`。在这次样本内比较中，`r best_model` 模型的 MAE 略低，但模型间差异很小，不宜据此断言整体优劣。
 
 ## 预测新组的数据
 
-* 我们可以根据当前的层级模型对新组别的数据进行预测，如被试 31727。
+* 我们可以根据已经拟合的层级模型，对未见过的新被试（如 31727）进行预测。
+
+* 注意：这里的新被试预测是**先验预测**——新被试的截距从总体分布 $N(\mu, \sigma_\mu^2)$ 中抽样，不条件化于该被试的观测反应时。
 
 ```{r}
 #| label: new-subject
@@ -1633,6 +1620,7 @@ new_data <- df_raw %>%
 # 建立索引 'subj_id' 和 'obs_id'
 new_data <- new_data %>%
   dplyr::mutate(
+    subject = as.factor(subject),
     subj_id = subject,
     obs_id = dplyr::row_number()
   )
@@ -1642,29 +1630,18 @@ head(new_data)
 
 ## 新被试的后验预测
 
-进行预测时，我们将使用新数据 new_data
+我们使用已拟合的 `partial_pooled_model` 对新被试（31727）做预测，而不是重新拟合模型。`allow_new_levels = TRUE` 允许出现训练中未见过的新被试；`sample_new_levels = "gaussian"` 从总体层分布 $N(\mu, \sigma_\mu^2)$ 抽样新被试的截距。
 
 ```{r}
-#| label: fit-new-subject
+#| label: predict-new-subject
 #| results: hold
-# 拟合brms模型
-partial_pooled_pred <- brms::brm(
-  formula = log(RT) ~ 0 + (1 | subject),  # 1|subject表示随机截距，对应new_mu
-  data = new_data,
-  chains = 4,
-  iter = 5000,
-  warmup = 1000,
-  silent = 2,
-  refresh = 0,
-  file = "tmpdata/lec14_fit_new_subject",
-  seed = 84735
-)
-
-# 进行后验预测（基于拟合的模型）
+# 使用已拟合的层级模型对新被试进行预测（不重新拟合模型）
 set.seed(84735)
 pred_trace <- brms::posterior_predict(
-  partial_pooled_pred,
-  newdata = new_data
+  partial_pooled_model,
+  newdata = new_data,
+  allow_new_levels = TRUE,
+  sample_new_levels = "gaussian"
 )
 
 # 查看后验预测结果
@@ -1675,6 +1652,19 @@ head(pred_trace[, 1:5])  # 查看前5个观测值的前几个后验预测样本
 
 ## 新被试的后验预测分布
 
+这是对未见新组的先验预测（不条件化于新被试的观测反应时）：新被试的截距从总体分布 $N(\mu, \sigma_\mu^2)$ 抽样，因此其预测均值被完全收缩到总体均值附近。作为对比：
+
+```{r}
+pred_epred <- exp(brms::posterior_epred(
+  partial_pooled_model,
+  newdata = new_data,
+  allow_new_levels = TRUE,
+  sample_new_levels = "gaussian"
+))
+cat("New subject observed mean RT: ", round(mean(new_data$RT), 1), "\n",
+    "Hierarchical predicted mean RT: ", round(mean(pred_epred), 1), "\n", sep = "")
+```
+
 对预测数据进行转换并进行可视化：
 
 ```{r}
@@ -1682,9 +1672,8 @@ head(pred_trace[, 1:5])  # 查看前5个观测值的前几个后验预测样本
 #| fig-width: 15
 #| fig-height: 6
 #| out-width: "86%"
-ppc <- pred_trace
-pred_hdi_sum = ppc_sum(ppc,data=new_data,y = "RT")
-pred_hdi_sum = inv_log_hdi_sum(pred_hdi_sum)
+ppc <- exp(pred_trace)
+pred_hdi_sum <- ppc_sum(ppc, data = new_data, y = "RT")
 ppc_plot(pred_hdi_sum)
 ```
 
@@ -1694,7 +1683,9 @@ ppc_plot(pred_hdi_sum)
 
 🔔 针对brm构建分层模型的提示：
 
-- 使用部分池化中的第一种公式构建分层模型时，提示：可使用`"scontrol ~ 0 + (1|Site)"`构建模型。
+- 构建部分池化模型时，提示：可使用`"scontrol ~ 1 + (1|Site)"`构建模型（固定截距对应总体均值 $\mu$）；可设置 `normal(40, 20)` 的固定截距先验，以及 `exponential(1)` 的 `sigma` 与 `sd` 先验。
+
+- 构建非池化模型时，提示：可使用 `normal(0, 50)` 作为各站点截距 $\mu_j$ 的先验；`sigma ~ 0 + Site` 的 $\log\sigma_j$ 系数保留默认 flat 先验。
 
 ::: {style="font-size: 64%;"}
 > * 数据来源: Hu, C.-P. et al. (2018). Raw data from the Human Penguin Project. Open Science Framework. <https://doi.org/10.17605/OSF.IO/H52D3>
@@ -1763,7 +1754,7 @@ head(df_first5, 10)
 
 $$
 \begin{aligned}
-Y_{ij} | \mu, \sigma & \sim N(\mu, \sigma^2) \\
+\log(Y_{ij}) \mid \mu, \sigma & \sim N(\mu, \sigma^2) \\
 \mu    & \sim N(0, 50^2) \\
 \sigma & \sim \text{Exp}(1)
 \end{aligned}
@@ -1850,14 +1841,14 @@ ppc_sum <- function(ppc, data, y = "scontrol") {
   }))
 
   # 设置HDI矩阵的列名
-  colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
+  colnames(ppc_hdi) <- c("HDI_low", "HDI_high")
 
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
     sd = ppc_sd,                  # 后验预测标准差
-    Q2.5 = ppc_hdi[, "Q2.5"],     # 95% HDI下限
-    Q97.5 = ppc_hdi[, "Q97.5"],   # 95% HDI上限
+    HDI_low = ppc_hdi[, "HDI_low"],     # 95% HDI下限
+    HDI_high = ppc_hdi[, "HDI_high"],   # 95% HDI上限
     y = data[[y]],                # 原始观测值
     obs_id = 1:nrow(data),        # 观测ID
     Site = data[["Site"]]   # 站点ID
@@ -1911,7 +1902,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
   # 根据是否落在可信区间内分配颜色
   df <- dplyr::mutate(df,
     color_dark = ifelse(
-      (y >= Q2.5) & (y <= Q97.5),
+      (y >= HDI_low) & (y <= HDI_high),
       color_dark, "#C00000"  # 红色表示超出HDI
     )
   )
@@ -1927,7 +1918,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
 
     # 绘制95%可信区间
     ggplot2::geom_linerange(
-      ggplot2::aes(ymin = Q2.5, ymax = Q97.5),
+      ggplot2::aes(ymin = HDI_low, ymax = HDI_high),
       color = df$color_light, alpha = 0.1, linewidth = 3, show.legend = FALSE
     ) +
 
@@ -2000,7 +1991,7 @@ ppc_plot(hdi_sum=...)
 
 现在我们考虑另外一种情况，我们**假设五个站点分别来自不同的分布，对五个站点进行不同的分析**
 
-* 注意：我们假定，各被试数据之间完全没有关联，不同站点之间彼此独立。
+* 注意：我们假定，各站点数据之间完全没有关联，不同站点之间彼此独立。
 
 * 从统计上讲，假定各站点之间的参数(例如均值$\mu$)没有关系，或者说是完全异质。
 
@@ -2032,8 +2023,7 @@ ppc_plot(hdi_sum=...)
 $$
 \begin{aligned}
 Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
-\mu_j &\sim \mathrm{N}(0, 50^2) \\
-\sigma_j &\sim \mathrm{Exp}(1)
+\mu_j &\sim \mathrm{N}(0, 50^2)
 \end{aligned}
 $$
 
@@ -2046,12 +2036,12 @@ $$
 $$
 \begin{aligned}
 Y_{ij} \mid \mu_j, \sigma_j &\sim \mathrm{N}(\mu_j, \sigma_j^2) \\
-\mu_j &\sim \mathrm{N}(0, 50^2) \\
-\sigma_j &\sim \mathrm{Exp}(1)
+\mu_j &\sim \mathrm{N}(0, 50^2)
 \end{aligned}
 $$
 
 - 考虑到数据有5个站点，即 j = 1,2,3,4,5。因此，$\mu_j$ 和 $\sigma_j$ 也有5个值。
+- 提示：非池化模型可使用 `normal(0, 50)` 作为各站点截距 $\mu_j$ 的先验；若使用 `sigma ~ 0 + Site`，则 $\log\sigma_j$ 的系数保留默认 flat 先验。
 
 ```{r}
 #| label: ex-fit-no-pool
@@ -2254,7 +2244,7 @@ print(colnames(post_samples))
 posterior_samples <- as.array(...)
 
 target_pars <- c(
-  # 每个被试的均值（随机截距）
+  # 每个站点的均值（随机截距）
   "r_Site[Southampton,Intercept]",
   "r_Site[METU,Intercept]",
   "r_Site[Kassel,Intercept]",

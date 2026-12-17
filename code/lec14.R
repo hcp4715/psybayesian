@@ -132,13 +132,9 @@ ggplot2::ggplot(data = df_first5, ggplot2::aes(x = RT)) +
     y = "Frequency"
   )
 
-# 准备数据：对RT进行log转换
-df_first5 <- df_first5 %>% 
-  dplyr::mutate(log_RTs = log(RT))
-
 # 拟合完全池化模型
 complete_pooled_model <- brms::brm(
-  formula = log_RTs ~ 1,  # 只包含截距项，完全池化（忽略被试间差异）
+  formula = log(RT) ~ 1,  # 只包含截距项，完全池化（忽略被试间差异）
   data = df_first5,
   family = gaussian(),
   # 可以通过 brms::get_prior()查看所对应的class
@@ -185,8 +181,10 @@ inv_log <- function(mu, sigma) {
   exp(mu + (sigma^2) / 2)
 }
 
-# 计算预测的RT均值
-pred_rt <- inv_log(6.95, 0.76)
+# 从模型中提取后验均值并换算到毫秒尺度
+mu_hat <- brms::fixef(complete_pooled_model)["Intercept", "Estimate"]
+sigma_hat <- summary(complete_pooled_model)$spec_pars["sigma", "Estimate"]
+pred_rt <- inv_log(mu_hat, sigma_hat)
 
 # 打印结果（保留3位小数）
 cat("The estimated mean of RT is: ", round(pred_rt, 3), "\n")
@@ -220,14 +218,14 @@ ppc_sum <- function(ppc, data, y = "RT") {
   }))
   
   # 设置HDI矩阵的列名
-  colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
+  colnames(ppc_hdi) <- c("HDI_low", "HDI_high")
   
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
     sd = ppc_sd,                  # 后验预测标准差
-    Q2.5 = ppc_hdi[, "Q2.5"],     # 95% HDI下限
-    Q97.5 = ppc_hdi[, "Q97.5"],   # 95% HDI上限
+    HDI_low = ppc_hdi[, "HDI_low"],     # 95% HDI下限
+    HDI_high = ppc_hdi[, "HDI_high"],   # 95% HDI上限
     y = data[[y]],                # 原始观测值
     obs_id = 1:nrow(data),        # 观测ID
     subject = data[["subject"]]   # 被试ID
@@ -236,27 +234,11 @@ ppc_sum <- function(ppc, data, y = "RT") {
   return(hdi_sum)
 }
 
-# 生成后验预测
+# 生成后验预测（log 尺度），再逆对数转换回毫秒尺度后计算区间
+set.seed(84735)
 ppc <- brms::posterior_predict(complete_pooled_model)
-
-# 调用函数计算HDI
-hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
-
-# 查看结果
-head(hdi_sum)
-
-inv_log_hdi_sum <- function(hdi_sum) {
-  # 对均值、HDI下限和上限进行逆对数转换
-  df <- dplyr::mutate(
-    hdi_sum,
-    mean = inv_log(mean, sd),  # 转换均值
-    Q2.5 = inv_log(Q2.5, sd),   # 转换2.5%分位数（HDI下限）
-    Q97.5 = inv_log(Q97.5, sd)  # 转换97.5%分位数（HDI上限）
-  )
-  
-  return(df)
-}
-complete_hdi_sum <- inv_log_hdi_sum(hdi_sum)
+ppc_rt <- exp(ppc)
+complete_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 head(complete_hdi_sum)
 
 # 定义PPC绘图函数
@@ -290,7 +272,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
   # 根据是否落在可信区间内分配颜色
   df <- dplyr::mutate(df,
     color_dark = ifelse(
-      (y >= Q2.5) & (y <= Q97.5), 
+      (y >= HDI_low) & (y <= HDI_high), 
       color_dark, "#C00000"  # 红色表示超出HDI
     )
   )
@@ -306,7 +288,7 @@ ppc_plot <- function(hdi_sum, show_plot = TRUE) {
     
     # 绘制94%可信区间
     ggplot2::geom_linerange(
-      ggplot2::aes(ymin = Q2.5, ymax = Q97.5),
+      ggplot2::aes(ymin = HDI_low, ymax = HDI_high),
       color = df$color_light, alpha = 0.1, size = 3, show.legend = FALSE
     ) +
     
@@ -387,19 +369,23 @@ kde_plot <- ggplot2::ggplot(df_first5_processed, ggplot2::aes(x = RT, color = su
 # 组合图形
 boxplot_plot + kde_plot
 
-prior_structure <- get_prior(
-  formula = bf(
-    log(RT) ~ 0 + subject,  # 均值模型：每个subject独立截距（mu）
-    sigma ~ 0 + subject      # 标准差模型：每个subject独立标准差（sigma）
-  ), 
-  sigma ~ 0 + subject,
-  data = df_first5,
-  family = gaussian()
-)
-print(prior_structure)
-
 df_first5 <- df_first5 %>% 
   dplyr::mutate(subject = as.factor(subject))
+
+no_pool_priors <- c(
+  brms::prior(normal(7.5, 5), class = "b", dpar = "mu")
+)
+
+prior_structure <- brms::validate_prior(
+  formula = brms::bf(
+    log(RT) ~ 0 + subject,  # 均值模型：每个subject独立截距（mu）
+    sigma ~ 0 + subject     # 标准差模型：每个subject独立 log 标准差（sigma）
+  ),
+  data = df_first5,
+  family = gaussian(),
+  prior = no_pool_priors
+)
+print(prior_structure)
 
 # 定义非池化模型
 no_pooled_model <- brm(
@@ -410,7 +396,8 @@ no_pooled_model <- brm(
   ),
   data = df_first5,
   family = gaussian(),
-  # 为使模型收敛，此处不自定义先验
+  # μ_j 使用 normal(7.5, 5) 先验；sigma ~ 0 + subject 的 log-σ 系数保留默认 flat 先验
+  prior = no_pool_priors,
   chains = 4,
   iter = 2000,
   warmup = 1000,
@@ -461,24 +448,24 @@ options(repr.plot.width = 15, repr.plot.height = 6)
 bayesplot::pp_check(no_pooled_model) + 
 papaja::theme_apa()
 
-# 生成后验预测
+# 生成后验预测（log 尺度），再逆对数转换回毫秒尺度后计算区间
+set.seed(84735)
 ppc <- brms::posterior_predict(no_pooled_model)
-
-# 调用函数计算HDI
-no_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
-
-# 查看结果
+ppc_rt <- exp(ppc)
+no_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 head(no_hdi_sum)
-
-no_hdi_sum <- inv_log_hdi_sum(no_hdi_sum)
-
 ppc_plot(hdi_sum=no_hdi_sum)
 
 # 定义部分池化模型
 partial_pooled_model <- brms::brm(
-  log(RT) ~ 0 + (1|subject),
+  log(RT) ~ 1 + (1|subject),
   data = df_first5,
   family = gaussian(),
+  prior = c(
+    brms::prior(normal(7.5, 5), class = Intercept),   # 总体均值 μ
+    brms::prior(exponential(1), class = sigma),       # 组内残差标准差 σ_y
+    brms::prior(exponential(1), class = sd)           # 组间标准差 σ_μ
+  ),
   iter = 5000,
   warmup = 1000,
   chains = 4,
@@ -489,13 +476,16 @@ partial_pooled_model <- brms::brm(
 
 summary(partial_pooled_model)
 
-subject_mu <- brms::ranef(partial_pooled_model)$subject[, , "Intercept"]
+subject_mu <- stats::coef(partial_pooled_model)$subject[, , "Intercept"]
 
 hyperparams <- brms::VarCorr(partial_pooled_model)
+hyper_mean <- brms::fixef(partial_pooled_model)
 
-cat("=== 每个被试的均值 ===\n")
+cat("=== 总体均值（固定截距） ===\n")
+print(hyper_mean)
+cat("\n=== 每个被试的均值（固定截距 + 随机偏离） ===\n")
 print(subject_mu)
-cat("\n=== 超参数 ===\n")
+cat("\n=== 超参数（组间与组内标准差） ===\n")
 print(hyperparams)
 
 options(repr.plot.width = 15, repr.plot.height = 18)
@@ -504,7 +494,8 @@ options(repr.plot.width = 15, repr.plot.height = 18)
 posterior_samples <- as.array(partial_pooled_model)
 
 target_pars <- c(
-  # 每个被试的均值（随机截距）
+  "b_Intercept",  # 总体均值
+  # 每个被试偏离总体均值的随机截距
   "r_subject[66670,Intercept]",
   "r_subject[80941,Intercept]",
   "r_subject[81844,Intercept]",
@@ -517,7 +508,7 @@ target_pars <- c(
 trace_plot <- bayesplot::mcmc_trace(
   posterior_samples,
   pars = target_pars,
-  facet_args = list(nrow = 6, ncol = 1)
+  facet_args = list(nrow = 7, ncol = 1)
 ) +
   papaja::theme_apa()
 
@@ -525,7 +516,7 @@ trace_plot <- bayesplot::mcmc_trace(
 dens_plot <- bayesplot::mcmc_dens(
   posterior_samples,
   pars = target_pars,
-  facet_args = list(nrow = 6, ncol = 1)
+  facet_args = list(nrow = 7, ncol = 1)
 ) +
   papaja::theme_apa()
 
@@ -536,9 +527,10 @@ options(repr.plot.width = 15, repr.plot.height = 6)
 bayesplot::pp_check(partial_pooled_model) +
 papaja::theme_apa()
 
+set.seed(84735)
 ppc <- brms::posterior_predict(partial_pooled_model)
-partial_hdi_sum <- ppc_sum(ppc, data = df_first5, y = "RT")
-partial_hdi_sum <- inv_log_hdi_sum(partial_hdi_sum)
+ppc_rt <- exp(ppc)
+partial_hdi_sum <- ppc_sum(ppc_rt, data = df_first5, y = "RT")
 
 ppc_plot(hdi_sum=partial_hdi_sum)
 
@@ -559,16 +551,7 @@ p3 <- ppc_plot(hdi_sum = no_hdi_sum, show_plot = FALSE) +
 
 p1 / p2 / p3
 
-# 定义转换函数
-inv_log_hdi_sum <- function(posterior_stats) {
-  posterior_stats %>%
-    dplyr::mutate(
-      # 对所有数值列进行指数转换（逆对数）
-      dplyr::across(where(is.numeric), exp)
-    )
-}
-
-# 通用统计量计算函数
+# 通用统计量计算函数（参数比较统一使用 log(RT) 尺度）
 summarise_param <- function(data) {
   data %>%
     dplyr::summarise(
@@ -590,7 +573,6 @@ complete_stats <- complete_pooled_model %>%
     subject = "All subjects"
   ) %>%
   summarise_param() %>%  # 通用统计函数
-  inv_log_hdi_sum() %>%  # 逆对数转换
   dplyr::mutate(
     source = "Complete pool",
     param_type = "mu",
@@ -600,34 +582,32 @@ complete_stats <- complete_pooled_model %>%
 # ========== 部分池化模型 ==========
 # 提取被试水平mu参数
 partial_mu_stats <- partial_pooled_model %>%
-  tidybayes::spread_draws(r_subject[subject_idx, Intercept]) %>%
-  dplyr::rename(value = r_subject) %>%
+  tidybayes::spread_draws(b_Intercept, r_subject[subject_idx, Intercept]) %>%
+  dplyr::mutate(value = b_Intercept + r_subject) %>%
   dplyr::mutate(
     param_type = "mu",
     subject = paste0("Subject_", subject_idx)
   ) %>%
   dplyr::group_by(subject) %>%
-  summarise_param() %>% 
-  inv_log_hdi_sum() %>%
+  summarise_param() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu"
   )
 
-# 提取超参数sd_subject__Intercept
+# 提取总体均值 μ_hyper（固定截距）
 partial_hyper_stats <- partial_pooled_model %>%
-  tidybayes::spread_draws(sd_subject__Intercept) %>%
-  dplyr::rename(value = sd_subject__Intercept) %>%
+  tidybayes::spread_draws(b_Intercept) %>%
+  dplyr::rename(value = b_Intercept) %>%
   dplyr::mutate(
-    param_type = "sd_subject__Intercept",  # 标记参数类型
-    subject = "All subjects"  # 超参数属于全局（All subjects）
+    param_type = "mu",
+    subject = "hyper_mu"
   ) %>%
   summarise_param() %>%
-  inv_log_hdi_sum() %>%
   dplyr::mutate(
     source = "Partial pool",
     param_type = "mu",
-    subject = "All subjects"
+    subject = "hyper_mu"
   )
 
 # 合并部分池化模型的mu + 超参数
@@ -643,7 +623,6 @@ no_stats <- no_pooled_model %>%
   ) %>%
   dplyr::group_by(subject) %>%
   summarise_param() %>%  # 通用统计函数
-  inv_log_hdi_sum() %>%
   dplyr::mutate(
     source = "No pool",
     param_type = "mu"
@@ -682,20 +661,20 @@ complete_mu <- complete_pooled_model %>%
 
 # 提取部分池化模型
 partial_mu <- partial_pooled_model %>%
-  tidybayes::spread_draws(r_subject[subject_idx, Intercept]) %>%
-  dplyr::rename(mu = r_subject) %>%
+  tidybayes::spread_draws(b_Intercept, r_subject[subject_idx, Intercept]) %>%
+  dplyr::mutate(mu = b_Intercept + r_subject) %>%
   dplyr::mutate(subject = paste0("Subject_", subject_idx)) %>%
   dplyr::group_by(subject) %>%
   summarise_mu() %>%
   dplyr::mutate(model = "Partial Pooling")
 
 partial_hyper <- partial_pooled_model %>%
-  tidybayes::spread_draws(sd_subject__Intercept) %>%
-  dplyr::rename(mu = sd_subject__Intercept) %>%
+  tidybayes::spread_draws(b_Intercept) %>%
+  dplyr::rename(mu = b_Intercept) %>%
   summarise_mu() %>%
   dplyr::mutate(
     subject = "hyper_mu",
-    model = "Partial Pooling",
+    model = "Partial Pooling"
   )
 
 # 提取无池化模型
@@ -738,7 +717,7 @@ plot_forest_ggplot <- function(data, title, max_index) {
       limits = c(0.5, max_index + 0.5)  # 强制y轴范围和前两个图一致，增加0.5的边距使点居中
     ) +
     ggplot2::scale_x_continuous(
-      name = "mu", limits = c(3, 13), breaks = seq(3, 13, by = 1)
+      name = "mu (log RT scale)", limits = c(3, 13), breaks = seq(3, 13, by = 1)
     ) +
     ggplot2::labs(title = title) +
     papaja::theme_apa()
@@ -798,9 +777,9 @@ ggplot2::ggplot(combined_data, aes(x = obs_id, y = mean, color = model)) +
     labels = subject_labels
   ) +
   ggplot2::labs(
-    title = "Posterior mean of observed data",
+    title = "Posterior mean of observed data (ms scale)",
     x = "Subject",
-    y = "Posterior Mean",
+    y = "Posterior Mean (ms)",
     color = "Model"
   ) +
   papaja::theme_apa()
@@ -808,18 +787,18 @@ ggplot2::ggplot(combined_data, aes(x = obs_id, y = mean, color = model)) +
 calculate_mae <- function(hdi_sum, obs = "y", pred = "mean") {
   observed_data <- hdi_sum[[obs]]
   posterior_predictive <- hdi_sum[[pred]]
-  mae <- stats::median(abs(observed_data - posterior_predictive))
+  mae <- mean(abs(observed_data - posterior_predictive))
   return(mae)
 }
 
-comolete_mae <- calculate_mae(complete_hdi_sum)
+complete_mae <- calculate_mae(complete_hdi_sum)
 no_mae <- calculate_mae(no_hdi_sum)
 partial_mae <- calculate_mae(partial_hdi_sum)
 
 # 比较结果
 mae_comparison <- data.frame(
-  model = c("Complete Model", "No Model", "Partial Model"),
-  mae = c(comolete_mae, no_mae, partial_mae)
+  model = c("Complete Pooling Model", "No Pooling Model", "Partial Pooling Model"),
+  mae = c(complete_mae, no_mae, partial_mae)
 )
 
 print(mae_comparison)
@@ -831,27 +810,20 @@ new_data <- df_raw %>%
 # 建立索引 'subj_id' 和 'obs_id'
 new_data <- new_data %>%
   dplyr::mutate(
+    subject = as.factor(subject),
     subj_id = subject,
     obs_id = dplyr::row_number()
   )
 
 head(new_data)
 
-# 拟合brms模型
-partial_pooled_pred <- brms::brm(
-  formula = log(RT) ~ 0 + (1 | subject),  # 1|subject表示随机截距，对应new_mu
-  data = new_data,
-  chains = 4,
-  iter = 5000,
-  warmup = 1000,
-  seed = 84735,
-)
-
-# 进行后验预测（基于拟合的模型）
+# 使用已拟合的层级模型对新被试做先验预测（不重新拟合模型）
+set.seed(84735)
 pred_trace <- brms::posterior_predict(
-  partial_pooled_pred,
+  partial_pooled_model,
   newdata = new_data,
-  seed = 84735
+  allow_new_levels = TRUE,
+  sample_new_levels = "gaussian"
 )
 
 # 查看后验预测结果
@@ -859,21 +831,18 @@ pred_trace <- brms::posterior_predict(
 dim(pred_trace)  # 查看维度
 head(pred_trace[, 1:5])  # 查看前5个观测值的前几个后验预测样本
 
-inv_log_hdi_sum <- function(hdi_sum) {
-  # 对均值、HDI下限和上限进行逆对数转换
-  df <- dplyr::mutate(
-    hdi_sum,
-    mean = inv_log(mean, sd),  # 转换均值
-    Q2.5 = inv_log(Q2.5, sd),   # 转换2.5%分位数（HDI下限）
-    Q97.5 = inv_log(Q97.5, sd)  # 转换97.5%分位数（HDI上限）
-  )
-  
-  return(df)
-}
+# 对比新被试的观测均值与层级模型的先验预测均值（完全收缩到总体均值）
+pred_epred <- exp(brms::posterior_epred(
+  partial_pooled_model,
+  newdata = new_data,
+  allow_new_levels = TRUE,
+  sample_new_levels = "gaussian"
+))
+cat("New subject observed mean RT: ", round(mean(new_data$RT), 1), "\n",
+    "Hierarchical predicted mean RT: ", round(mean(pred_epred), 1), "\n", sep = "")
 
-ppc <- brms::posterior_predict(partial_pooled_pred)
-pred_hdi_sum = ppc_sum(ppc,data=new_data,y = "RT")
-pred_hdi_sum = inv_log_hdi_sum(pred_hdi_sum)
+ppc <- exp(pred_trace)
+pred_hdi_sum <- ppc_sum(ppc, data = new_data, y = "RT")
 ppc_plot(pred_hdi_sum)
 
 # 安装和加载包
@@ -974,14 +943,14 @@ ppc_sum <- function(ppc, data, y = "scontrol") {
   }))
   
   # 设置HDI矩阵的列名
-  colnames(ppc_hdi) <- c("Q2.5", "Q97.5")
+  colnames(ppc_hdi) <- c("HDI_low", "HDI_high")
   
   # 构建结果数据框
   hdi_sum <- base::data.frame(
     mean = ppc_mean,              # 后验预测均值
     sd = ppc_sd,                  # 后验预测标准差
-    Q2.5 = ppc_hdi[, "Q2.5"],     # 95% HDI下限
-    Q97.5 = ppc_hdi[, "Q97.5"],   # 95% HDI上限
+    HDI_low = ppc_hdi[, "HDI_low"],     # 95% HDI下限
+    HDI_high = ppc_hdi[, "HDI_high"],   # 95% HDI上限
     y = data[[y]],                # 原始观测值
     obs_id = 1:nrow(data),        # 观测ID
     Site = data[["Site"]]   # 站点ID
